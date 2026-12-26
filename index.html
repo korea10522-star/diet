@@ -558,9 +558,9 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">사용 모델</label>
             <select id="setModel" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white">
-              <option value="gemini-3-flash-preview">gemini-3-flash-preview (기본 권장)</option>
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash (웹 검색 안정 권장)</option>
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
             </select>
           </div>
           <div>
@@ -572,9 +572,12 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">외부 호스팅용 개인 Gemini API 키 (선택)</label>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label class="block text-xs font-semibold text-slate-600">외부 호스팅용 개인 Gemini API 키 (선택)</label>
+              <span id="apiKeyTypeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Canvas 기본</span>
+            </div>
             <div class="relative">
-              <input type="password" id="setApiKey" placeholder="Canvas 환경에서는 비워두세요" class="w-full rounded-xl border border-slate-200 pl-3 pr-10 py-2 text-sm" />
+              <input type="password" id="setApiKey" oninput="updateApiKeyTypeBadge()" placeholder="AIza... 또는 AQ.... (Canvas 환경에서는 비워두세요)" class="w-full rounded-xl border border-slate-200 pl-3 pr-10 py-2 text-sm" />
               <button type="button" onclick="toggleApiKeyVisibility()" id="toggleApiKeyBtn" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600" title="API 키 표시/숨김">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -587,11 +590,11 @@
 
           <!-- 웹 검색 연결 테스트 -->
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-            <label class="block text-[11px] font-bold text-slate-700">🔍 웹 검색(Google Search Grounding) 연결 테스트</label>
+            <label class="block text-[11px] font-bold text-slate-700">🔌 웹 검색(Google Search Grounding) 연결 테스트</label>
             <div class="flex gap-2">
               <input type="text" id="testSearchQuery" value="한트바커 페퍼 그릴 닭가슴살 100g" class="flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
               <button type="button" id="testSearchBtn" onclick="runSettingsSearchTest()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold whitespace-nowrap transition flex-shrink-0">
-                🔍 웹 검색 테스트
+                🔌 웹 검색 연결 테스트
               </button>
             </div>
             <div id="searchTestResult" class="hidden text-[11px] rounded-xl border p-2.5 space-y-1.5"></div>
@@ -745,7 +748,7 @@
 
     const CONSOLE_EXTRACT_SNIPPET = "console.log(JSON.stringify({\n  settings: { ...JSON.parse(localStorage.getItem('blood_sugar_diet_settings_v1') || '{}'), apiKey: '' },\n  dietLogs: JSON.parse(localStorage.getItem('blood_sugar_diet_logs_v1') || '{}'),\n  favorites: JSON.parse(localStorage.getItem('blood_sugar_diet_favs_v1') || '[]')\n}, null, 2));";
 
-    const SEARCH_MODEL_FALLBACKS = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+    const SEARCH_MODEL_FALLBACKS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
 
     const KNOWN_BRAND_HINTS = [
       '한트바커', '하림', '맛있닭', '마이닭', '아임닭', '랭킹닭컴', '바르닭', '허닭', '잇메이트',
@@ -856,7 +859,7 @@
       var fiber = round1(Math.max(0, Math.min(fiberRaw, carbs)));
       var rawSt = String(src.sourceType || '').trim();
       var sourceType = '';
-      if (rawSt === 'search' || rawSt === 'web_verified') sourceType = 'search';
+      if (rawSt === 'web_search' || rawSt === 'search' || rawSt === 'web_verified') sourceType = 'web_search';
       else if (rawSt === 'label' || rawSt === 'label_photo') sourceType = 'label';
       else if (rawSt === 'favorite_locked') sourceType = 'favorite_locked';
       else if (rawSt === 'estimate' || rawSt === 'estimated') sourceType = 'estimate';
@@ -1172,7 +1175,7 @@
     }
 
     function applyFavoriteLock(item, mode) {
-      if (mode === 'always' && item && item.sourceType === 'search') {
+      if (mode === 'always' && item && (item.sourceType === 'web_search' || item.sourceType === 'search')) {
         return { item: item, wasLocked: false };
       }
       var targetName = cleanKeyText(item.name);
@@ -1277,7 +1280,7 @@
 
     function renderSourceBadge(item) {
       var st = item && item.sourceType ? item.sourceType : '';
-      if (st === 'search') {
+      if (st === 'web_search' || st === 'search') {
         var url = safeHttpUrl(item.sourceUrl);
         var link = url
           ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="underline ml-0.5 text-sky-700">출처 ↗</a>'
@@ -1297,175 +1300,47 @@
     }
 
     // =========================================================================
-    // (5) 뷰 전환 · 기간 이동 · 끼니 선택 · 필터 · 일괄 삭제 · 이미지 첨부
+    // (6) Gemini API & 1-Step Google Search Grounding (이중 엔드포인트 지원)
     // =========================================================================
-    function switchView(view) {
-      currentView = view;
-      selectMode = false;
-      selectedItems.clear();
-      renderAll();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function isVertexExpressKey(apiKey) {
+      return /^AQ\./i.test(String(apiKey || '').trim());
     }
 
-    function changePeriod(offset) {
-      if (currentView === 'daily') {
-        var dt = parseLocalDate(currentDateStr);
-        dt.setDate(dt.getDate() + offset);
-        currentDateStr = getLocalDateString(dt);
-        selectedItems.clear();
-      } else if (currentView === 'weekly') {
-        var dtW = parseLocalDate(currentDateStr);
-        dtW.setDate(dtW.getDate() + offset * 7);
-        currentDateStr = getLocalDateString(dtW);
-      } else {
-        currentDateStr = shiftMonth(currentDateStr, offset);
+    function getEndpointCandidates(apiKey, modelName) {
+      var key = String(apiKey || '').trim();
+      var encodedModel = encodeURIComponent(modelName);
+      var encodedKey = encodeURIComponent(key);
+      var aiStudioUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodedModel + ':generateContent?key=' + encodedKey;
+      if (isVertexExpressKey(key)) {
+        var vertexUrl = 'https://aiplatform.googleapis.com/v1/publishers/google/models/' + encodedModel + ':generateContent?key=' + encodedKey;
+        return [
+          { name: 'Vertex AI Express', url: vertexUrl },
+          { name: 'AI Studio', url: aiStudioUrl }
+        ];
       }
-      renderAll();
+      return [{ name: 'AI Studio', url: aiStudioUrl }];
     }
 
-    function goToCurrentPeriod() {
-      currentDateStr = getLocalDateString(new Date());
-      selectedItems.clear();
-      renderAll();
-      showToast(currentView === 'daily' ? '오늘 날짜로 이동했습니다.' : currentView === 'weekly' ? '이번 주로 이동했습니다.' : '이번 달로 이동했습니다.');
-    }
-
-    function jumpToDate(dateStr) {
-      currentDateStr = dateStr;
-      currentView = 'daily';
-      selectMode = false;
-      selectedItems.clear();
-      renderAll();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function selectMeal(mealKey) {
-      currentMeal = mealKey;
-      renderMealTabsAndGuide();
-      renderFoodList();
-    }
-
-    function selectMealAndFocusInput(mealKey) {
-      currentMeal = mealKey;
-      renderMealTabsAndGuide();
-      renderFoodList();
-      var card = document.getElementById('inputSectionCard');
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setTimeout(function () {
-        var input = document.getElementById('foodInput');
-        if (input) input.focus();
-      }, 250);
-    }
-
-    function setDayFilter(filterKey) {
-      dayFilter = filterKey;
-      renderFoodList();
-    }
-
-    function toggleSelectMode() {
-      selectMode = !selectMode;
-      selectedItems.clear();
-      renderFoodList();
-    }
-
-    function toggleSelectItem(mealKey, itemId) {
-      var key = mealKey + '::' + itemId;
-      if (selectedItems.has(key)) selectedItems.delete(key);
-      else selectedItems.add(key);
-      renderFoodList();
-    }
-
-    function getVisibleItemKeys() {
-      var dayLog = dietLogs[currentDateStr] || { breakfast: [], lunch: [], snack: [], dinner: [] };
-      var mealsToShow = dayFilter === 'all' ? MEAL_ORDER : [dayFilter];
-      var keys = [];
-      mealsToShow.forEach(function (mk) {
-        (Array.isArray(dayLog[mk]) ? dayLog[mk] : []).forEach(function (it) {
-          keys.push(mk + '::' + it.id);
-        });
-      });
-      return keys;
-    }
-
-    function toggleSelectAllVisible() {
-      var visible = getVisibleItemKeys();
-      if (visible.length === 0) return;
-      var allChecked = visible.every(function (k) { return selectedItems.has(k); });
-      if (allChecked) visible.forEach(function (k) { selectedItems.delete(k); });
-      else visible.forEach(function (k) { selectedItems.add(k); });
-      renderFoodList();
-    }
-
-    function requestBulkDelete() {
-      if (selectedItems.size === 0) {
-        showToast('삭제할 항목을 먼저 선택해 주세요.');
-        return;
+    function describeHttpError(status, rawMsg) {
+      var lower = String(rawMsg || '').toLowerCase();
+      if (status === 429 || lower.indexOf('quota') > -1 || lower.indexOf('resource_exhausted') > -1) {
+        return '429 무료 한도 초과';
       }
-      var area = document.getElementById('bulkConfirmArea');
-      if (!area) return;
-      area.innerHTML =
-        '<button type="button" onclick="executeBulkDelete()" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">' + selectedItems.size + '개 정말 삭제</button>' +
-        '<button type="button" onclick="renderFoodList()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold transition">취소</button>';
+      if (status === 403 || lower.indexOf('permission') > -1 || lower.indexOf('referer') > -1) {
+        return '403 키/도메인 제한';
+      }
+      if (status === 400) {
+        return '400 검색 미지원/요청 오류';
+      }
+      if (status === 404) {
+        return '404 모델 미지원';
+      }
+      if (!status || status === 0 || lower.indexOf('failed to fetch') > -1 || lower.indexOf('network') > -1) {
+        return '네트워크/CORS 오류';
+      }
+      return 'HTTP ' + status + ' 오류';
     }
 
-    function executeBulkDelete() {
-      var dayLog = ensureDateLog(currentDateStr);
-      var deleted = 0;
-      selectedItems.forEach(function (key) {
-        var parts = key.split('::');
-        var mk = parts[0], id = parts[1];
-        if (dayLog[mk]) {
-          var before = dayLog[mk].length;
-          dayLog[mk] = dayLog[mk].filter(function (i) { return i.id !== id; });
-          deleted += (before - dayLog[mk].length);
-        }
-      });
-      saveToStorage(STORAGE_KEYS.LOGS, dietLogs);
-      selectedItems.clear();
-      selectMode = false;
-      renderAll();
-      showToast(deleted + '개 항목이 삭제되었습니다.');
-    }
-
-    function handleImageUpload(event) {
-      var file = event.target.files && event.target.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (e) {
-        var img = new Image();
-        img.onload = function () {
-          var canvas = document.createElement('canvas');
-          var MAX = 1024;
-          var w = img.width, h = img.height;
-          if (w > h && w > MAX) { h *= MAX / w; w = MAX; }
-          else if (h > MAX) { w *= MAX / h; h = MAX; }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          attachedImageBase64 = dataUrl.split(',')[1];
-          attachedImageMime = 'image/jpeg';
-          var preview = document.getElementById('imagePreview');
-          var container = document.getElementById('imagePreviewContainer');
-          if (preview) preview.src = dataUrl;
-          if (container) container.classList.remove('hidden');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearImage() {
-      attachedImageBase64 = null;
-      var pi = document.getElementById('photoInput');
-      var container = document.getElementById('imagePreviewContainer');
-      if (pi) pi.value = '';
-      if (container) container.classList.add('hidden');
-    }
-
-    // =========================================================================
-    // (6) Gemini API & 2단계 Google Search Grounding 파이프라인
-    // =========================================================================
     function extractCandidateText(result) {
       var cand = result && result.candidates && result.candidates[0];
       var parts = (cand && cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : [];
@@ -1513,20 +1388,29 @@
     }
 
     async function fetchWithRetry(url, options, maxRetries) {
-      var retries = typeof maxRetries === 'number' ? maxRetries : 3;
+      var retries = typeof maxRetries === 'number' ? maxRetries : 2;
       var delay = 1000;
       for (var attempt = 0; attempt <= retries; attempt++) {
         try {
           var res = await fetch(url, options);
           if (res.ok) return await res.json();
+          if (res.status === 400 || res.status === 403 || res.status === 404) {
+            var fastErrData = await res.json().catch(function () { return {}; });
+            var fastErr = new Error((fastErrData && fastErrData.error && fastErrData.error.message) || ('HTTP 오류 (' + res.status + ')'));
+            fastErr.status = res.status;
+            throw fastErr;
+          }
           if ((res.status === 429 || res.status >= 500) && attempt < retries) {
             await new Promise(function (r) { setTimeout(r, delay); });
             delay *= 2;
             continue;
           }
           var errData = await res.json().catch(function () { return {}; });
-          throw new Error((errData && errData.error && errData.error.message) || ('HTTP 오류 (' + res.status + ')'));
+          var errObj = new Error((errData && errData.error && errData.error.message) || ('HTTP 오류 (' + res.status + ')'));
+          errObj.status = res.status;
+          throw errObj;
         } catch (err) {
+          if (err && (err.status === 400 || err.status === 403 || err.status === 404)) throw err;
           if (attempt < retries) {
             await new Promise(function (r) { setTimeout(r, delay); });
             delay *= 2;
@@ -1537,8 +1421,24 @@
       }
     }
 
-    async function callSingleGroundingAttempt(apiKey, modelName, toolKey, promptText, imgBase64, imgMime) {
-      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    async function fetchAcrossEndpoints(apiKey, modelName, payload, maxRetries) {
+      var endpoints = getEndpointCandidates(apiKey, modelName);
+      var lastErr = null;
+      for (var i = 0; i < endpoints.length; i++) {
+        try {
+          return await fetchWithRetry(endpoints[i].url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }, maxRetries);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('API 호출에 실패했습니다.');
+    }
+
+    async function callSingleGroundingAttempt(endpoint, modelName, toolKey, promptText, imgBase64, imgMime) {
       var toolObj = {};
       toolObj[toolKey] = {};
 
@@ -1547,6 +1447,7 @@
         parts.push({ inlineData: { mimeType: imgMime, data: imgBase64 } });
       }
 
+      // 단일 호출 호환성 확보: systemInstruction / responseMimeType / responseSchema 제외
       var payload = {
         contents: [{ role: 'user', parts: parts }],
         tools: [toolObj]
@@ -1555,7 +1456,7 @@
       var started = Date.now();
       var status = 0;
       try {
-        var res = await fetch(url, {
+        var res = await fetch(endpoint.url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -1566,7 +1467,19 @@
         if (!res.ok) {
           var errJson = await res.json().catch(function () { return {}; });
           var errMsg = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : ('HTTP ' + status);
-          return { ok: false, model: modelName, toolKey: toolKey, status: status, elapsedMs: elapsedMs, errorMsg: errMsg, text: '', queries: [], sources: [] };
+          return {
+            ok: false,
+            endpointName: endpoint.name,
+            model: modelName,
+            toolKey: toolKey,
+            status: status,
+            elapsedMs: elapsedMs,
+            errorMsg: errMsg,
+            shortReason: describeHttpError(status, errMsg),
+            text: '',
+            queries: [],
+            sources: []
+          };
         }
 
         var data = await res.json();
@@ -1574,23 +1487,28 @@
         var grounding = extractGroundingInfo(data);
         return {
           ok: true,
+          endpointName: endpoint.name,
           model: modelName,
           toolKey: toolKey,
           status: status,
           elapsedMs: elapsedMs,
           errorMsg: '',
+          shortReason: '',
           text: text,
           queries: grounding.queries,
           sources: grounding.sources
         };
       } catch (e) {
+        var msg = (e && e.message) ? e.message : '네트워크/CORS 오류';
         return {
           ok: false,
+          endpointName: endpoint.name,
           model: modelName,
           toolKey: toolKey,
           status: status || 0,
           elapsedMs: Date.now() - started,
-          errorMsg: (e && e.message) ? e.message : '네트워크 오류',
+          errorMsg: msg,
+          shortReason: describeHttpError(0, msg),
           text: '',
           queries: [],
           sources: []
@@ -1598,19 +1516,24 @@
       }
     }
 
-    async function runWebSearchStage1(apiKey, preferredModel, textInput, imgBase64, imgMime, onProgress) {
+    async function runWebSearchOneStep(apiKey, preferredModel, textInput, imgBase64, imgMime, refDbText, onProgress) {
       var target = String(textInput || '').trim() || '사진 속 시판 제품';
-      var basePrompt =
-        '당신은 대한민국 시판 식품·편의점·단백질 제품 영양성분 검색 도우미입니다.\n' +
-        '반드시 google_search 도구를 먼저 호출해서 아래 음식/제품의 실제 영양성분표를 검색하세요.\n' +
-        '권장 검색어 예: "' + target + ' 영양성분", "' + target + ' 칼로리 탄수화물 단백질 지방 식이섬유 1회 제공량"\n\n' +
-        '요구사항:\n' +
-        '1. 제조사 공식몰, 식약처 식품영양성분 DB, 주요 판매페이지에 표기된 실제 수치를 우선 정리하세요.\n' +
-        '2. 각 제품별로 정확한 제품명, 1회 제공량/총 내용량(g/ml), 표기 열량(kcal), 총 탄수화물(g), 단백질(g), 지방(g), 식이섬유(g)를 사실 그대로 적으세요.\n' +
-        '3. 검색 결과에 식이섬유가 미표기되어 있으면 임의로 단정하지 말고 "식이섬유 미표기"라고 구분해 적으세요.\n' +
-        '4. 일반 가정식/생채소(예: 깻잎 10장, 삶은 달걀 2개 등)는 웹 검색 대상이 아님을 명시하세요.';
-
-      var forcedPrompt = basePrompt + '\n\n[중요] 반드시 Google Search 도구를 호출한 뒤 답하세요. 검색 쿼리 예: "' + target + ' 영양성분표"';
+      var promptText =
+        '당신은 대한민국 식약처 식품영양성분 DB와 시판 제품 영양성분표에 정통한 혈당·식단 영양 분석가입니다.\n' +
+        '반드시 Google Search 도구로 아래 입력 음식의 실제 시판 제품 영양성분표(1회 제공량/총 내용량, 표기 열량, 총 탄수화물, 단백질, 지방, 식이섬유)를 먼저 검색한 뒤, 결과를 반드시 ```json ... ``` 코드블록 하나만으로 출력하세요.\n\n' +
+        '[사용자 입력]\n' + target + '\n\n' +
+        '[필수 규칙]\n' +
+        '1. 복합 식사는 반드시 개별 항목 배열로 분리하세요.\n' +
+        '2. 시판 제품 영양성분표가 검색으로 확인되면 표기 열량(kcal)을 그대로 유지하고 sourceType을 "web_search"로 지정하세요.\n' +
+        '3. 사진 속 영양성분표를 직접 읽은 경우 sourceType을 "label"로 지정하고 표기 열량을 유지하세요.\n' +
+        '4. 일반 식재료/가정식이나 미확인 항목은 sourceType을 "estimate"로 두고 kcal = round(max(0, carbs - fiber)*4 + fiber*2 + protein*4 + fat*9) 공식을 따르세요.\n' +
+        '5. carbs는 식이섬유 포함 총 탄수화물(g), fiber는 0 이상 carbs 이하의 식이섬유(g), glycemicLoad는 "낮음"/"보통"/"높음" 중 하나만 사용하세요.\n' +
+        '6. 표준 중량 규칙: 중량 미기재 시 일반 생깻잎 1장 = 약 1.5g(10장 = 약 15g), 달걀 1개 = 약 50g, 밥 1공기 = 약 210g 기준으로 추정해 amount에 "(약 Xg)"을 병기하세요.\n' +
+        '7. 아래 JSON 형식만 ```json 코드블록 안에 출력하세요:\n' +
+        '```json\n' +
+        '{"items":[{"name":"제품명","amount":"100g (1개)","kcal":120,"carbs":2,"protein":24,"fat":2,"fiber":0.2,"glycemicLoad":"낮음","tip":"혈당/영양 한 줄 팁","sourceType":"web_search"}]}\n' +
+        '```' +
+        (refDbText || '');
 
       var modelChain = [];
       [preferredModel].concat(SEARCH_MODEL_FALLBACKS).forEach(function (m) {
@@ -1622,79 +1545,71 @@
 
       for (var i = 0; i < modelChain.length; i++) {
         var model = modelChain[i];
-        var toolKeys = ['google_search'];
-        if (typeof onProgress === 'function') {
-          onProgress('1/2단계: 시판 제품명 웹 검색 중 (' + model + ')...');
-        }
+        var endpoints = getEndpointCandidates(apiKey, model);
 
-        for (var t = 0; t < toolKeys.length; t++) {
-          var toolKey = toolKeys[t];
-          var res = await callSingleGroundingAttempt(apiKey, model, toolKey, basePrompt, imgBase64, imgMime);
-          attempts.push({
-            model: res.model,
-            toolKey: res.toolKey,
-            status: res.status,
-            ok: res.ok,
-            queryCount: res.queries.length,
-            sourceCount: res.sources.length,
-            elapsedMs: res.elapsedMs,
-            errorMsg: res.errorMsg
-          });
+        for (var eIdx = 0; eIdx < endpoints.length; eIdx++) {
+          var endpoint = endpoints[eIdx];
+          var toolKeys = ['google_search'];
 
-          if (res.ok) {
-            bestResult = res;
-            if (res.queries.length === 0 && res.sources.length === 0) {
-              if (typeof onProgress === 'function') {
-                onProgress('1/2단계: 검색 도구 재호출 시도 중 (' + model + ')...');
-              }
-              var retryRes = await callSingleGroundingAttempt(apiKey, model, toolKey, forcedPrompt, imgBase64, imgMime);
-              attempts.push({
-                model: retryRes.model,
-                toolKey: retryRes.toolKey + ' (재시도)',
-                status: retryRes.status,
-                ok: retryRes.ok,
-                queryCount: retryRes.queries.length,
-                sourceCount: retryRes.sources.length,
-                elapsedMs: retryRes.elapsedMs,
-                errorMsg: retryRes.errorMsg
-              });
-              if (retryRes.ok && (retryRes.queries.length > 0 || retryRes.sources.length > 0 || retryRes.text.length > res.text.length)) {
-                bestResult = retryRes;
-              }
+          for (var t = 0; t < toolKeys.length; t++) {
+            var toolKey = toolKeys[t];
+            if (typeof onProgress === 'function') {
+              onProgress('제품명 웹 검색 중 (' + model + ' · ' + endpoint.name + ')...');
             }
-            if (bestResult && (bestResult.sources.length > 0 || bestResult.queries.length > 0 || bestResult.text)) {
-              return { ok: true, result: bestResult, attempts: attempts };
-            }
-          } else {
-            var lowerErr = String(res.errorMsg || '').toLowerCase();
-            var isToolFieldErr = res.status === 400 && (lowerErr.indexOf('unknown name') > -1 || lowerErr.indexOf('invalid') > -1 || lowerErr.indexOf('google_search') > -1);
-            if (isToolFieldErr && toolKey === 'google_search' && toolKeys.indexOf('googleSearch') === -1) {
-              toolKeys.push('googleSearch');
+
+            var res = await callSingleGroundingAttempt(endpoint, model, toolKey, promptText, imgBase64, imgMime);
+            attempts.push({
+              endpointName: res.endpointName,
+              model: res.model,
+              toolKey: res.toolKey,
+              status: res.status,
+              ok: res.ok,
+              queryCount: res.queries.length,
+              sourceCount: res.sources.length,
+              elapsedMs: res.elapsedMs,
+              errorMsg: res.errorMsg,
+              shortReason: res.shortReason
+            });
+
+            if (res.ok) {
+              bestResult = res;
+              var hasGrounding = res.sources.length > 0 || res.queries.length > 0;
+              if (hasGrounding || res.text) {
+                return { ok: true, result: bestResult, attempts: attempts };
+              }
+            } else {
+              // HTTP 400이고 google_search 실패 시 즉시 googleSearch로 재시도
+              if (res.status === 400 && toolKey === 'google_search' && toolKeys.indexOf('googleSearch') === -1) {
+                toolKeys.push('googleSearch');
+              }
+              // 400/403/404는 대기 없이 즉시 다음 폴백 진행
             }
           }
         }
       }
 
-      var lastErr = attempts.length > 0 ? attempts[attempts.length - 1].errorMsg : '웹 검색 실패';
-      return { ok: false, result: bestResult, attempts: attempts, errorMsg: lastErr };
+      var lastAttempt = attempts.length > 0 ? attempts[attempts.length - 1] : null;
+      return {
+        ok: false,
+        result: bestResult,
+        attempts: attempts,
+        errorMsg: lastAttempt ? lastAttempt.errorMsg : '웹 검색 실패',
+        shortReason: lastAttempt ? lastAttempt.shortReason : '웹 검색 실패'
+      };
     }
 
-    async function runStructureStage2(apiUrl, textInput, stage1Text, sources, imgBase64, imgMime, refDbText) {
+    async function runStructureStage2(apiKey, modelName, textInput, stage1Text, sources, imgBase64, imgMime, refDbText) {
       var sourceListText = sources.length > 0
         ? sources.map(function (s) { return '[' + s.index + '] ' + s.title + ' - ' + s.uri; }).join('\n')
         : '(확인된 출처 없음)';
 
       var sysPrompt =
         '당신은 대한민국 식약처 식품영양성분 DB와 임상영양학에 정통한 한국형 혈당·식단 영양 분석가입니다.\n' +
-        '아래 [웹 검색 결과]와 [출처 목록]을 참고해 사용자가 입력한 음식을 개별 JSON 항목 배열로 변환하세요.\n' +
+        '아래 [웹 검색 결과]를 개별 음식 항목 JSON 배열({"items":[...]})로 정리하세요.\n' +
         '규칙:\n' +
-        '1. 복합 식사는 반드시 개별 음식 항목으로 분리하세요.\n' +
-        '2. carbs는 식이섬유 포함 총 탄수화물(g), fiber는 0 이상 carbs 이하의 식이섬유(g)입니다.\n' +
-        '3. glycemicLoad는 반드시 "낮음", "보통", "높음" 중 하나만 사용하세요.\n' +
-        '4. 표준 중량 규칙: 중량(g/ml) 미기재 시 일반 생깻잎 1장 = 약 1.5g(10장 = 약 15g), 달걀 1개 = 약 50g, 밥 1공기 = 약 210g 기준으로 추정하고 amount에 "(약 Xg)"을 병기하세요.\n' +
-        '5. [웹 검색 결과]에서 실제 제품 영양성분표가 확인된 항목은 sourceType: "search", 표기 열량(kcal)을 그대로 유지하고 sourceIndex에 [출처 목록] 번호(1..' + sources.length + ', 없으면 0)를 넣으세요.\n' +
-        '6. 사진 속 영양정보 표를 직접 판독한 항목은 sourceType: "label", sourceIndex: 0으로 두고 표기 열량을 유지하세요.\n' +
-        '7. 일반 식재료나 미확인 추정 항목은 sourceType: "estimate", sourceIndex: 0으로 두고 kcal = round(max(0, carbs - fiber)*4 + fiber*2 + protein*4 + fat*9) 공식을 따르세요.' +
+        '1. 검색으로 확인된 제품은 sourceType: "web_search", 표기 열량(kcal)을 그대로 유지하세요.\n' +
+        '2. 사진 영양표 판독 항목은 sourceType: "label", 일반 추정은 sourceType: "estimate"로 지정하세요.\n' +
+        '3. carbs는 총 탄수화물(g), fiber는 0 이상 carbs 이하의 식이섬유(g), glycemicLoad는 "낮음"/"보통"/"높음" 중 하나만 사용하세요.' +
         refDbText;
 
       var parts = [{ text: '[사용자 입력]\n' + textInput + '\n\n[웹 검색 결과]\n' + stage1Text + '\n\n[출처 목록]\n' + sourceListText }];
@@ -1702,73 +1617,24 @@
         parts.push({ inlineData: { mimeType: imgMime, data: imgBase64 } });
       }
 
-      var basePayload = {
-        systemInstruction: { parts: [{ text: sysPrompt }] },
-        contents: [{ role: 'user', parts: parts }],
+      var payload = {
+        contents: [{ role: 'user', parts: [{ text: sysPrompt + '\n\n' + parts[0].text }].concat(imgBase64 ? [parts[1]] : []) }],
         generationConfig: {
           temperature: 0,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              items: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    name: { type: 'STRING' },
-                    amount: { type: 'STRING' },
-                    kcal: { type: 'NUMBER' },
-                    carbs: { type: 'NUMBER' },
-                    protein: { type: 'NUMBER' },
-                    fat: { type: 'NUMBER' },
-                    fiber: { type: 'NUMBER' },
-                    glycemicLoad: { type: 'STRING' },
-                    tip: { type: 'STRING' },
-                    sourceType: { type: 'STRING' },
-                    sourceIndex: { type: 'INTEGER' }
-                  },
-                  required: ['name', 'amount', 'kcal', 'carbs', 'protein', 'fat', 'fiber', 'glycemicLoad', 'tip', 'sourceType', 'sourceIndex']
-                }
-              }
-            },
-            required: ['items']
-          }
+          responseMimeType: 'application/json'
         }
       };
 
-      var result;
-      try {
-        result = await fetchWithRetry(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(basePayload)
-        }, 1);
-      } catch (err) {
-        var fallbackPayload = {
-          systemInstruction: { parts: [{ text: sysPrompt + '\n반드시 {"items":[...]} 형태의 순수 JSON만 출력하세요.' }] },
-          contents: [{ role: 'user', parts: parts }],
-          generationConfig: {
-            temperature: 0,
-            responseMimeType: 'application/json'
-          }
-        };
-        result = await fetchWithRetry(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(fallbackPayload)
-        }, 1);
-      }
-
+      var result = await fetchAcrossEndpoints(apiKey, modelName, payload, 1);
       var rawText = extractCandidateText(result);
-      if (!rawText) throw new Error('Step 2 응답에서 영양 데이터를 찾지 못했습니다.');
+      if (!rawText) throw new Error('JSON 정리 응답이 비어 있습니다.');
       var parsed = extractOuterJson(rawText);
       if (parsed && Array.isArray(parsed.items)) return parsed.items;
       if (Array.isArray(parsed)) return parsed;
-      throw new Error('Step 2 JSON 파싱에 실패했습니다.');
+      throw new Error('JSON 정리 파싱에 실패했습니다.');
     }
 
-    async function runDirectEstimate(apiUrl, textInput, imgBase64, imgMime, refDbText) {
+    async function runDirectEstimate(apiKey, modelName, textInput, imgBase64, imgMime, refDbText) {
       var sysPrompt =
         '당신은 대한민국 식약처 식품영양성분 DB와 임상영양학에 정통한 한국형 혈당·식단 영양 분석가입니다.\n' +
         '사용자가 입력한 음식 텍스트 또는 사진을 개별 음식 항목 배열 JSON으로 반환하세요.\n' +
@@ -1781,13 +1647,13 @@
         '6. 일반 추정 항목은 sourceType: "estimate"로 두고 kcal = round(max(0, carbs - fiber)*4 + fiber*2 + protein*4 + fat*9) 공식으로 계산하세요.' +
         refDbText;
 
-      var parts = [{ text: textInput ? ('먹은 음식: ' + textInput) : '첨부된 사진 속 음식을 분석해 각각의 영양성분(식이섬유 포함)과 혈당 부담도를 계산해 주세요.' }];
+      var userText = textInput ? ('먹은 음식: ' + textInput) : '첨부된 사진 속 음식을 분석해 각각의 영양성분(식이섬유 포함)과 혈당 부담도를 계산해 주세요.';
+      var parts = [{ text: sysPrompt + '\n\n' + userText }];
       if (imgBase64) {
         parts.push({ inlineData: { mimeType: imgMime, data: imgBase64 } });
       }
 
       var payload = {
-        systemInstruction: { parts: [{ text: sysPrompt }] },
         contents: [{ role: 'user', parts: parts }],
         generationConfig: {
           temperature: 0,
@@ -1820,12 +1686,7 @@
         }
       };
 
-      var result = await fetchWithRetry(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }, 2);
-
+      var result = await fetchAcrossEndpoints(apiKey, modelName, payload, 2);
       var rawText = extractCandidateText(result);
       if (!rawText) throw new Error('AI 응답에서 영양 데이터를 찾지 못했습니다.');
       var parsed = extractOuterJson(rawText);
@@ -1845,9 +1706,11 @@
 
       var attempts = Array.isArray(diag.attempts) ? diag.attempts : [];
       var diagRowsHtml = attempts.map(function (a, i) {
-        var badge = a.ok ? '<span class="text-emerald-700 font-bold">HTTP ' + a.status + '</span>' : '<span class="text-rose-600 font-bold">실패(' + (a.status || 'ERR') + ')</span>';
+        var badge = a.ok
+          ? '<span class="text-emerald-700 font-bold">HTTP ' + a.status + '</span>'
+          : '<span class="text-rose-600 font-bold">' + escapeHtml(a.shortReason || ('실패(' + (a.status || 'ERR') + ')')) + '</span>';
         return '<div class="text-[10px] font-mono text-slate-600 bg-white/80 border border-slate-200 rounded-lg px-2 py-1">' +
-          (i + 1) + '. ' + escapeHtml(a.model) + ' / ' + escapeHtml(a.toolKey) + ' → ' + badge +
+          (i + 1) + '. [' + escapeHtml(a.endpointName || 'AI Studio') + '] ' + escapeHtml(a.model) + ' / ' + escapeHtml(a.toolKey) + ' → ' + badge +
           ' · 쿼리 ' + a.queryCount + ' · 출처 ' + a.sourceCount + ' · ' + a.elapsedMs + 'ms' +
           (a.errorMsg ? '<div class="text-rose-600 break-all mt-0.5">' + escapeHtml(a.errorMsg) + '</div>' : '') +
           '</div>';
@@ -1871,7 +1734,7 @@
       var fallbackButtonsHtml =
         '<div class="flex flex-wrap gap-1.5 pt-1.5">' +
         '<button type="button" onclick="openGoogleDirectSearch()" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[10px] font-bold transition">🔎 Google 직접 검색</button>' +
-        '<button type="button" onclick="copyGeminiWebSearchPrompt()" class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-200 hover:bg-sky-50 text-sky-700 text-[10px] font-bold transition">📋 제미나이 웹 검색 프롬프트 복사</button>' +
+        '<button type="button" onclick="copyGeminiWebSearchPrompt()" class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-200 hover:bg-sky-50 text-sky-700 text-[10px] font-bold transition">📋 제미나이 검색 프롬프트 복사</button>' +
         '<button type="button" onclick="toggleInlineSearchPaste()" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold transition">📥 검색 결과 붙여넣기 등록</button>' +
         '</div>' +
         '<div id="inlineSearchPasteBox" class="hidden pt-2 space-y-1.5">' +
@@ -1887,7 +1750,7 @@
         titleHtml = '🔍 웹 검색 확인 완료 (쿼리 ' + diag.queries.length + '건 · 출처 ' + diag.sources.length + '건 · ' + escapeHtml(diag.model || '-') + ' · ' + (diag.elapsedMs || 0) + 'ms)';
       } else if (diag.status === 'no_sources') {
         boxClass = 'bg-amber-50 border border-amber-200 text-amber-900';
-        titleHtml = '⚠️ 검색은 실행됐으나 확인된 출처 링크가 없습니다 (' + escapeHtml(diag.model || '-') + ')';
+        titleHtml = '⚠️ 검색 메타데이터가 반환되지 않아 AI 추정으로 등록됨 (' + escapeHtml(diag.model || '-') + ')';
         showFallback = true;
       } else {
         boxClass = 'bg-amber-50 border border-rose-200 text-rose-900';
@@ -2046,51 +1909,70 @@
 
       try {
         var apiKey = settings.apiKey ? settings.apiKey.trim() : '';
-        var modelName = settings.model || 'gemini-3-flash-preview';
-        var apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent?key=' + encodeURIComponent(apiKey);
+        var modelName = settings.model || 'gemini-2.5-flash';
         var refDbText = buildReferenceDbText();
 
         var useSearch = shouldRunWebSearch(textInput, hasImg, webSearchMode);
         var rawItems = [];
         var groundedSources = [];
+        var groundedQueries = [];
         var searchDiag = null;
 
         if (useSearch) {
-          var s1 = await runWebSearchStage1(apiKey, modelName, textInput, attachedImageBase64, attachedImageMime, function (msg) {
+          var s1 = await runWebSearchOneStep(apiKey, modelName, textInput, attachedImageBase64, attachedImageMime, refDbText, function (msg) {
             if (loadingMsg) loadingMsg.textContent = msg;
           });
 
           if (s1.ok && s1.result) {
             var stage1Res = s1.result;
             groundedSources = stage1Res.sources || [];
-            if (loadingMsg) loadingMsg.textContent = '2/2단계: 검색된 영양성분을 JSON으로 정리 중...';
-            try {
-              rawItems = await runStructureStage2(apiUrl, textInput, stage1Res.text, groundedSources, attachedImageBase64, attachedImageMime, refDbText);
+            groundedQueries = stage1Res.queries || [];
+            var hasGroundingSignal = groundedSources.length > 0 || groundedQueries.length > 0;
+
+            // 1회 호출 결과에서 즉시 JSON 추출 시도
+            var parsedDirect = extractOuterJson(stage1Res.text);
+            if (parsedDirect && Array.isArray(parsedDirect.items)) {
+              rawItems = parsedDirect.items;
+            } else if (Array.isArray(parsedDirect)) {
+              rawItems = parsedDirect;
+            } else if (parsedDirect && typeof parsedDirect === 'object' && parsedDirect.name) {
+              rawItems = [parsedDirect];
+            }
+
+            // 1회 호출에서 JSON 파싱 실패한 경우에만 예외적으로 2단계 JSON 정리 호출
+            if (!Array.isArray(rawItems) || rawItems.length === 0) {
+              if (loadingMsg) loadingMsg.textContent = '검색 결과 JSON 정리 중...';
+              try {
+                rawItems = await runStructureStage2(apiKey, modelName, textInput, stage1Res.text, groundedSources, attachedImageBase64, attachedImageMime, refDbText);
+              } catch (s2Err) {
+                if (loadingMsg) loadingMsg.textContent = '검색 결과 정리 실패 → AI 추정으로 전환 중...';
+                rawItems = await runDirectEstimate(apiKey, modelName, textInput, attachedImageBase64, attachedImageMime, refDbText);
+                searchDiag = {
+                  status: 'failed',
+                  reason: 'JSON 정리 실패: ' + ((s2Err && s2Err.message) || '파싱 오류'),
+                  queries: groundedQueries,
+                  sources: groundedSources,
+                  attempts: s1.attempts
+                };
+              }
+            }
+
+            if (!searchDiag) {
               searchDiag = {
-                status: groundedSources.length > 0 ? 'verified' : 'no_sources',
+                status: hasGroundingSignal ? 'verified' : 'no_sources',
                 model: stage1Res.model,
                 elapsedMs: stage1Res.elapsedMs,
-                queries: stage1Res.queries,
-                sources: groundedSources,
-                attempts: s1.attempts
-              };
-            } catch (s2Err) {
-              if (loadingMsg) loadingMsg.textContent = '검색 결과 구조화 실패 → AI 추정으로 전환 중...';
-              rawItems = await runDirectEstimate(apiUrl, textInput, attachedImageBase64, attachedImageMime, refDbText);
-              searchDiag = {
-                status: 'failed',
-                reason: 'Step 2 구조화 실패: ' + ((s2Err && s2Err.message) || '파싱 오류'),
-                queries: stage1Res.queries,
+                queries: groundedQueries,
                 sources: groundedSources,
                 attempts: s1.attempts
               };
             }
           } else {
             if (loadingMsg) loadingMsg.textContent = '웹 검색 실패 → AI 추정으로 전환 중...';
-            rawItems = await runDirectEstimate(apiUrl, textInput, attachedImageBase64, attachedImageMime, refDbText);
+            rawItems = await runDirectEstimate(apiKey, modelName, textInput, attachedImageBase64, attachedImageMime, refDbText);
             searchDiag = {
               status: 'failed',
-              reason: s1.errorMsg || '검색 도구 호출 실패',
+              reason: s1.shortReason || s1.errorMsg || '검색 도구 호출 실패',
               queries: [],
               sources: [],
               attempts: s1.attempts
@@ -2098,7 +1980,7 @@
           }
         } else {
           if (loadingMsg) loadingMsg.textContent = '식약처 평균 DB 기준으로 탄·단·지·식이섬유와 혈당 부담도를 계산 중입니다...';
-          rawItems = await runDirectEstimate(apiUrl, textInput, attachedImageBase64, attachedImageMime, refDbText);
+          rawItems = await runDirectEstimate(apiKey, modelName, textInput, attachedImageBase64, attachedImageMime, refDbText);
         }
 
         if (!Array.isArray(rawItems) || rawItems.length === 0) {
@@ -2107,21 +1989,26 @@
 
         var dayLog = ensureDateLog(currentDateStr);
         var searchCount = 0, labelCount = 0, lockCount = 0;
+        var hasGroundingConfirmed = Boolean(searchDiag && searchDiag.status === 'verified');
 
         rawItems.forEach(function (ri) {
           var rawSt = String(ri.sourceType || '').trim();
-          var st = (rawSt === 'search' || rawSt === 'web_verified') ? 'search'
+          var st = (rawSt === 'web_search' || rawSt === 'search' || rawSt === 'web_verified') ? 'web_search'
             : ((rawSt === 'label' || rawSt === 'label_photo') ? 'label' : 'estimate');
 
           var sUrl = '', sTitle = '';
-          if (st === 'search') {
-            var idx = typeof ri.sourceIndex === 'number' ? ri.sourceIndex : 0;
-            if (groundedSources.length > 0 && idx >= 1 && idx <= groundedSources.length) {
-              sUrl = groundedSources[idx - 1].uri;
-              sTitle = groundedSources[idx - 1].title;
-            } else if (groundedSources.length > 0) {
-              sUrl = groundedSources[0].uri;
-              sTitle = groundedSources[0].title;
+          if (st === 'web_search') {
+            if (hasGroundingConfirmed) {
+              var idx = typeof ri.sourceIndex === 'number' ? ri.sourceIndex : 0;
+              if (groundedSources.length > 0 && idx >= 1 && idx <= groundedSources.length) {
+                sUrl = groundedSources[idx - 1].uri;
+                sTitle = groundedSources[idx - 1].title;
+              } else if (groundedSources.length > 0) {
+                sUrl = groundedSources[0].uri;
+                sTitle = groundedSources[0].title;
+              } else {
+                sTitle = groundedQueries[0] || 'Google 웹 검색';
+              }
             } else {
               st = 'estimate';
             }
@@ -2148,10 +2035,10 @@
           if (lockRes.wasLocked) {
             lockCount += 1;
           } else {
-            if (finalItem.sourceType !== 'search' && finalItem.sourceType !== 'label') {
+            if (finalItem.sourceType !== 'web_search' && finalItem.sourceType !== 'label') {
               finalItem.kcal = calcStandardKcal(finalItem.carbs, finalItem.protein, finalItem.fat, finalItem.fiber);
             }
-            if (finalItem.sourceType === 'search') searchCount += 1;
+            if (finalItem.sourceType === 'web_search') searchCount += 1;
             else if (finalItem.sourceType === 'label') labelCount += 1;
           }
           dayLog[currentMeal].push(finalItem);
@@ -2610,7 +2497,7 @@
         ? '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer" class="font-bold underline text-sky-700 whitespace-nowrap">출처 ↗</a>'
         : '';
 
-      if (st === 'search') {
+      if (st === 'web_search' || st === 'search') {
         box.className = 'rounded-2xl border border-sky-200 bg-sky-50 text-sky-900 px-3.5 py-2.5 text-[11px] flex items-center justify-between gap-2';
         box.innerHTML = '<span><strong>🔍 웹 검색 확인</strong>' + (meta.sourceTitle ? ' · ' + escapeHtml(meta.sourceTitle) : '') + '</span>' + linkHtml;
       } else if (st === 'label') {
@@ -2841,6 +2728,26 @@
       input.type = (input.type === 'password') ? 'text' : 'password';
     }
 
+    function updateApiKeyTypeBadge() {
+      var input = document.getElementById('setApiKey');
+      var badge = document.getElementById('apiKeyTypeBadge');
+      if (!input || !badge) return;
+      var val = input.value.trim();
+      if (!val) {
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
+        badge.textContent = 'Canvas 기본';
+      } else if (isVertexExpressKey(val)) {
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+        badge.textContent = 'AQ. (Vertex AI 우선)';
+      } else if (/^AIza/i.test(val)) {
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.textContent = 'AIza (AI Studio)';
+      } else {
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+        badge.textContent = '사용자 키 감지';
+      }
+    }
+
     async function runSettingsSearchTest() {
       if (searchTestRunning) return;
       var btn = document.getElementById('testSearchBtn');
@@ -2858,10 +2765,11 @@
       resBox.classList.remove('hidden');
 
       try {
-        var s1 = await runWebSearchStage1(apiKey, model, query, null, 'image/jpeg', null);
+        var s1 = await runWebSearchOneStep(apiKey, model, query, null, 'image/jpeg', '', null);
         var lastAttempt = s1.attempts && s1.attempts.length > 0 ? s1.attempts[s1.attempts.length - 1] : {};
         if (s1.ok && s1.result) {
           var r = s1.result;
+          var hasSignal = r.sources.length > 0 || r.queries.length > 0;
           var linksHtml = r.sources.length > 0
             ? '<div class="flex flex-wrap gap-1 mt-1">' + r.sources.slice(0, 5).map(function (src) {
                 var u = safeHttpUrl(src.uri);
@@ -2869,19 +2777,19 @@
               }).join('') + '</div>'
             : '<div class="text-amber-700 text-[10px] mt-1">출처 링크가 반환되지 않았습니다.</div>';
 
-          resBox.className = 'text-[11px] rounded-xl border ' + (r.sources.length > 0 ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900') + ' p-2.5 space-y-1';
+          resBox.className = 'text-[11px] rounded-xl border ' + (hasSignal ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900') + ' p-2.5 space-y-1';
           resBox.innerHTML =
-            '<div class="font-bold">' + (r.sources.length > 0 ? '✅ 웹 검색 성공' : '⚠️ HTTP 200 (출처 0건)') + ' · ' + escapeHtml(r.model) + ' (' + escapeHtml(r.toolKey) + ')</div>' +
+            '<div class="font-bold">' + (hasSignal ? '✅ 웹 검색 성공' : '⚠️ HTTP 200 (검색 메타데이터 없음)') + ' · [' + escapeHtml(r.endpointName) + '] ' + escapeHtml(r.model) + ' (' + escapeHtml(r.toolKey) + ')</div>' +
             '<div class="text-[10px]">HTTP ' + r.status + ' · ' + r.elapsedMs + 'ms · 쿼리 ' + r.queries.length + '건 · 출처 ' + r.sources.length + '건</div>' +
             (r.queries.length > 0 ? '<div class="text-[10px] text-slate-600">검색어: ' + escapeHtml(r.queries.join(', ')) + '</div>' : '') +
             linksHtml;
         } else {
           resBox.className = 'text-[11px] rounded-xl border border-rose-200 bg-rose-50 text-rose-900 p-2.5 space-y-1';
           resBox.innerHTML =
-            '<div class="font-bold">❌ 웹 검색 실패 · ' + escapeHtml(lastAttempt.model || model) + ' (' + escapeHtml(lastAttempt.toolKey || 'google_search') + ')</div>' +
+            '<div class="font-bold">❌ 웹 검색 실패 · [' + escapeHtml(lastAttempt.endpointName || 'AI Studio') + '] ' + escapeHtml(lastAttempt.model || model) + ' (' + escapeHtml(lastAttempt.shortReason || '오류') + ')</div>' +
             '<div class="text-[10px]">HTTP ' + (lastAttempt.status || 'ERR') + ' · ' + (lastAttempt.elapsedMs || 0) + 'ms</div>' +
             '<div class="text-[10px] font-mono break-all">' + escapeHtml(s1.errorMsg || '알 수 없는 오류') + '</div>' +
-            '<div class="text-[10px] text-slate-600 pt-1 border-t border-rose-200">흔한 원인: ① 미리보기 프록시의 tools 제한 ② API 키/모델의 Grounding 미지원 ③ 키 형식과 엔드포인트 불일치</div>';
+            '<div class="text-[10px] text-slate-600 pt-1 border-t border-rose-200">흔한 원인: ① 429 무료 한도 초과 ② 403 키/도메인 제한 ③ 400 검색 미지원 ④ 네트워크/CORS 오류</div>';
         }
       } catch (e) {
         resBox.className = 'text-[11px] rounded-xl border border-rose-200 bg-rose-50 text-rose-900 p-2.5';
@@ -2889,7 +2797,7 @@
       } finally {
         searchTestRunning = false;
         btn.disabled = false;
-        btn.textContent = '🔍 웹 검색 테스트';
+        btn.textContent = '🔌 웹 검색 연결 테스트';
       }
     }
 
@@ -2902,8 +2810,9 @@
       document.getElementById('setDinnerCarbs').value = settings.dinnerCarbsLimit;
       document.getElementById('setApiKey').value = settings.apiKey || '';
       document.getElementById('setApiKey').type = 'password';
-      document.getElementById('setModel').value = settings.model || 'gemini-3-flash-preview';
+      document.getElementById('setModel').value = settings.model || 'gemini-2.5-flash';
       document.getElementById('setWebSearchMode').value = settings.webSearchMode || 'auto';
+      updateApiKeyTypeBadge();
       var m = document.getElementById('settingsModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
