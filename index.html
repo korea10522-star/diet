@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+`<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -34,7 +34,7 @@
           }
         }
       }
-    }
+    };
   </script>
 
   <style>
@@ -130,7 +130,7 @@
         <!-- A. 알림 배지 영역 -->
         <div id="alertBadgesContainer" class="space-y-2 hidden"></div>
 
-        <!-- B. 맞춤 목표 대시보드 카드 (칼로리 도넛 + 탄/단/지/식이섬유 4바 + 순탄수) -->
+        <!-- B. 맞춤 목표 대시보드 카드 -->
         <section class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
           <div class="flex items-center gap-4">
             <!-- 좌측: 칼로리 원형 SVG 도넛 차트 -->
@@ -259,10 +259,15 @@
                 <div class="text-[10px] text-slate-400 leading-tight truncate">시판 제품 표기 기준 조회</div>
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-0.5 bg-slate-100 p-0.5 rounded-xl flex-shrink-0">
-              <button type="button" onclick="setWebSearchMode('auto')" id="ws-mode-auto" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition bg-white text-sky-700 shadow-sm">자동</button>
-              <button type="button" onclick="setWebSearchMode('always')" id="ws-mode-always" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold transition text-slate-500">항상</button>
-              <button type="button" onclick="setWebSearchMode('off')" id="ws-mode-off" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold transition text-slate-500">끔</button>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <div class="grid grid-cols-3 gap-0.5 bg-slate-100 p-0.5 rounded-xl">
+                <button type="button" onclick="setWebSearchMode('auto')" id="ws-mode-auto" class="px-2 py-1 rounded-lg text-[10px] font-bold transition bg-white text-sky-700 shadow-sm">자동</button>
+                <button type="button" onclick="setWebSearchMode('always')" id="ws-mode-always" class="px-2 py-1 rounded-lg text-[10px] font-semibold transition text-slate-500">항상</button>
+                <button type="button" onclick="setWebSearchMode('off')" id="ws-mode-off" class="px-2 py-1 rounded-lg text-[10px] font-semibold transition text-slate-500">끔</button>
+              </div>
+              <button type="button" onclick="openGoogleDirectSearch()" class="px-2 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[10px] font-bold whitespace-nowrap transition" title="Google에서 영양성분 직접 검색">
+                Google ↗
+              </button>
             </div>
           </div>
 
@@ -272,7 +277,7 @@
               placeholder="예: 현미밥 반공기, 고등어구이 1토막, 시금치나물&#10;또는: 한트바커 페퍼 그릴 닭가슴살 1개"
               class="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition resize-none"></textarea>
 
-            <!-- 사진 미리보기 (유지) -->
+            <!-- 사진 미리보기 -->
             <div id="imagePreviewContainer" class="hidden relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
               <img id="imagePreview" src="" alt="음식 사진 미리보기" class="w-full max-h-44 object-cover" />
               <button type="button" onclick="clearImage()" class="absolute top-2 right-2 bg-slate-900/70 text-white rounded-full p-1.5 hover:bg-slate-900 transition" title="사진 제거">
@@ -315,6 +320,9 @@
             </div>
           </div>
 
+          <!-- 검색 상태 및 투명 진단 배너 -->
+          <div id="searchStatusBanner" class="hidden mt-3"></div>
+
           <!-- 오류 배너 -->
           <div id="errorBanner" class="hidden mt-3 bg-rose-50 border border-rose-200 rounded-2xl p-3 text-xs text-rose-800 space-y-2">
             <div class="flex items-start gap-2">
@@ -346,7 +354,7 @@
             <span>탄 0 · 단 0 · 지 0 · <strong class="text-teal-700">식이 0</strong> · 순탄수 0g</span>
           </div>
 
-          <!-- 필터 칩: 전체 | 아침 | 점심 | 간식 | 저녁 -->
+          <!-- 필터 칩 -->
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             <button type="button" onclick="setDayFilter('all')" id="filter-all" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition bg-emerald-500 text-white shadow-sm">전체</button>
             <button type="button" onclick="setDayFilter('breakfast')" id="filter-breakfast" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">아침</button>
@@ -355,7 +363,7 @@
             <button type="button" onclick="setDayFilter('dinner')" id="filter-dinner" class="filter-chip px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">저녁</button>
           </div>
 
-          <!-- 일괄 선택 삭제 액션 바 (선택 모드일 때 표시) -->
+          <!-- 일괄 선택 삭제 액션 바 -->
           <div id="bulkActionBar" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-2">
             <div class="flex items-center justify-between text-xs">
               <button type="button" onclick="toggleSelectAllVisible()" class="font-bold text-slate-700 hover:text-slate-900 underline underline-offset-2">
@@ -461,7 +469,7 @@
           </div>
         </div>
 
-        <!-- 실시간 예상 순탄수 & 공식 기준 열량 미리보기 (유지) -->
+        <!-- 실시간 예상 순탄수 & 공식 기준 열량 -->
         <div class="bg-teal-50 border border-teal-100 rounded-xl px-3.5 py-2.5 space-y-1.5 text-xs">
           <div class="flex items-center justify-between">
             <span class="font-semibold text-teal-800">예상 순탄수 (탄수화물 − 식이섬유)</span>
@@ -552,10 +560,11 @@
             <select id="setModel" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white">
               <option value="gemini-3-flash-preview">gemini-3-flash-preview (기본 권장)</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">제품명 웹 검색 기본 모드</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">제품명 웹 검색 기본 동작</label>
             <select id="setWebSearchMode" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white">
               <option value="auto">자동 (브랜드·제품명 감지 시 검색)</option>
               <option value="always">항상 검색</option>
@@ -564,8 +573,28 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">외부 호스팅용 개인 Gemini API 키 (선택)</label>
-            <input type="password" id="setApiKey" placeholder="Canvas 환경에서는 비워두세요" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            <div class="relative">
+              <input type="password" id="setApiKey" placeholder="Canvas 환경에서는 비워두세요" class="w-full rounded-xl border border-slate-200 pl-3 pr-10 py-2 text-sm" />
+              <button type="button" onclick="toggleApiKeyVisibility()" id="toggleApiKeyBtn" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600" title="API 키 표시/숨김">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
+            </div>
             <p class="text-[11px] text-slate-400 mt-1">기기(localStorage)에만 저장되며 백업·내보내기 시 자동으로 제외됩니다.</p>
+          </div>
+
+          <!-- 웹 검색 연결 테스트 -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+            <label class="block text-[11px] font-bold text-slate-700">🔍 웹 검색(Google Search Grounding) 연결 테스트</label>
+            <div class="flex gap-2">
+              <input type="text" id="testSearchQuery" value="한트바커 페퍼 그릴 닭가슴살 100g" class="flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              <button type="button" id="testSearchBtn" onclick="runSettingsSearchTest()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold whitespace-nowrap transition flex-shrink-0">
+                🔍 웹 검색 테스트
+              </button>
+            </div>
+            <div id="searchTestResult" class="hidden text-[11px] rounded-xl border p-2.5 space-y-1.5"></div>
           </div>
         </div>
 
@@ -624,10 +653,8 @@
           </label>
         </div>
 
-        <!-- 인식 결과 / 오류 / 콘솔 명령어 주의 안내 영역 -->
         <div id="backupParseResult" class="hidden"></div>
 
-        <!-- 적용 옵션 -->
         <div id="backupApplyOptions" class="hidden bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2.5">
           <div class="grid grid-cols-2 gap-2">
             <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer bg-white border border-slate-200 rounded-xl px-2.5 py-2">
@@ -667,7 +694,6 @@
             <input type="file" accept=".json,application/json,text/plain" class="hidden" onchange="importData(event)" />
           </label>
         </div>
-        <!-- 클립보드 API 제한 환경용 수동 복사 폴백 박스 -->
         <div id="manualCopyBox" class="hidden space-y-1.5">
           <p id="manualCopyLabel" class="text-[11px] font-semibold text-amber-700">자동 복사가 제한된 환경입니다. 아래 텍스트를 길게 눌러 복사하세요.</p>
           <textarea id="manualCopyTextarea" rows="4" readonly onclick="this.select()" class="w-full rounded-xl border border-amber-200 bg-amber-50/40 p-2 text-[10px] font-mono text-slate-700"></textarea>
@@ -676,22 +702,22 @@
     </div>
   </div>
 
-  <!-- 토스트 알림 (alert() 대체) -->
+  <!-- 토스트 알림 (alert() 대체, pointer-events-none 유지) -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-slate-900/90 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 max-w-[90vw] text-center">
     알림 메시지
   </div>
 
   <script>
     // =========================================================================
-    // (1) 모든 상수 선언
+    // (1) 상수 정의 (중복 선언 없음)
     // =========================================================================
-    var STORAGE_KEYS = {
+    const STORAGE_KEYS = {
       LOGS: 'blood_sugar_diet_logs_v1',
       SETTINGS: 'blood_sugar_diet_settings_v1',
       FAVORITES: 'blood_sugar_diet_favs_v1'
     };
 
-    var DEFAULT_SETTINGS = {
+    const DEFAULT_SETTINGS = {
       kcal: 2000,
       carbs: 200,
       protein: 135,
@@ -703,34 +729,62 @@
       webSearchMode: 'auto'
     };
 
-    var MEAL_ORDER = ['breakfast', 'lunch', 'snack', 'dinner'];
+    const MEAL_ORDER = ['breakfast', 'lunch', 'snack', 'dinner'];
 
-    var MEAL_GUIDES = {
+    const MEAL_GUIDES = {
       breakfast: { label: '아침', emoji: '🌅', carbs: 55, protein: 35, fat: 20, fiber: 7, badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
       lunch:     { label: '점심', emoji: '☀️', carbs: 80, protein: 40, fat: 23, fiber: 8, badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
       snack:     { label: '간식', emoji: '🍎', carbs: 15, protein: 18, fat: 12, fiber: 3, badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' },
       dinner:    { label: '저녁', emoji: '🌙', carbs: 50, protein: 42, fat: 18, fiber: 7, badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
     };
 
-    var DEFAULT_FAVORITES = [
-      { id: 'fav-1', name: '삶은 달걀 2개', amount: '100g (2개)', kcal: 155, carbs: 1.1, protein: 12.6, fat: 10.6, fiber: 0, glycemicLoad: '낮음', tip: '혈당을 거의 올리지 않는 훌륭한 단백질원입니다.', sourceType: 'estimated', sourceName: '', sourceUrl: '', locked: false },
-      { id: 'fav-2', name: '무가당 두유 1팩', amount: '190ml', kcal: 95, carbs: 4.0, protein: 9.0, fat: 5.0, fiber: 1.5, glycemicLoad: '낮음', tip: '당류가 없어 오후 간식으로 혈당 관리에 좋습니다.', sourceType: 'estimated', sourceName: '', sourceUrl: '', locked: false }
+    const DEFAULT_FAVORITES = [
+      { id: 'fav-1', name: '삶은 달걀 2개', amount: '100g (2개)', kcal: 155, carbs: 1.1, protein: 12.6, fat: 10.6, fiber: 0, glycemicLoad: '낮음', tip: '혈당을 거의 올리지 않는 훌륭한 단백질원입니다.', sourceType: 'estimate', sourceTitle: '', sourceUrl: '', locked: false },
+      { id: 'fav-2', name: '무가당 두유 1팩', amount: '190ml', kcal: 95, carbs: 4.0, protein: 9.0, fat: 5.0, fiber: 1.5, glycemicLoad: '낮음', tip: '당류가 없어 오후 간식으로 혈당 관리에 좋습니다.', sourceType: 'estimate', sourceTitle: '', sourceUrl: '', locked: false }
     ];
 
-    var CONSOLE_EXTRACT_SNIPPET = "console.log(JSON.stringify({\n  settings: { ...JSON.parse(localStorage.getItem('blood_sugar_diet_settings_v1') || '{}'), apiKey: '' },\n  dietLogs: JSON.parse(localStorage.getItem('blood_sugar_diet_logs_v1') || '{}'),\n  favorites: JSON.parse(localStorage.getItem('blood_sugar_diet_favs_v1') || '[]')\n}, null, 2));";
+    const CONSOLE_EXTRACT_SNIPPET = "console.log(JSON.stringify({\n  settings: { ...JSON.parse(localStorage.getItem('blood_sugar_diet_settings_v1') || '{}'), apiKey: '' },\n  dietLogs: JSON.parse(localStorage.getItem('blood_sugar_diet_logs_v1') || '{}'),\n  favorites: JSON.parse(localStorage.getItem('blood_sugar_diet_favs_v1') || '[]')\n}, null, 2));";
 
-    var KNOWN_BRAND_HINTS = [
-      '한트바커', '하림', '동원', 'cj', '비비고', '오뚜기', '농심', '삼양', '풀무원', '대상',
-      '청정원', '매일', '서울우유', '남양', '빙그레', '롯데', '해태', '오리온', '코카콜라',
-      '스타벅스', '셀렉스', '하이뮨', '뉴케어', '닥터유', '랩노쉬', '마이프로틴', '마이노멀',
-      '라라스윗', '랭킹닭컴', '맛있닭', '아임닭', '바르닭', '허닭', '곰곰', '노브랜드', '피코크',
-      '커클랜드', '베지밀', '덴마크', '파스퇴르', '잇메이트', '더단백', '테이크핏', '오트사이드',
-      '아몬드브리즈', '초코에몽', '어메이징오트', '프로핏', '그릭데이', '요플레', '삼립', '파리바게뜨',
-      '뚜레쥬르', '이마트', 'gs25', 'cu', '세븐일레븐'
+    const SEARCH_MODEL_FALLBACKS = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+
+    const KNOWN_BRAND_HINTS = [
+      '한트바커', '하림', '맛있닭', '마이닭', '아임닭', '랭킹닭컴', '바르닭', '허닭', '잇메이트',
+      '햇반', '비비고', 'cj', '오뚜기', '농심', '삼양', '팔도', '풀무원', '동원', '청정원', '대상',
+      '곰곰', '노브랜드', '피코크', '커클랜드', '코스트코', '셀렉스', '하이뮨', '마이밀', '뉴케어',
+      '랩노쉬', '닥터유', '더단백', '테이크핏', '프로핏', '마이프로틴', '마이노멀', '라라스윗',
+      '서울우유', '매일', '매일두유', '베지밀', '남양', '빙그레', '덴마크', '파스퇴르', '그릭데이',
+      '요플레', '롯데', '해태', '크라운', '오리온', '스팸', '코카콜라', '오트사이드', '아몬드브리즈',
+      '어메이징오트', '초코에몽', 'cu', 'gs25', '이마트24', '세븐일레븐', '스타벅스', '메가커피',
+      '컴포즈', '빽다방', '이디야', '투썸', '서브웨이', '맥도날드', '버거킹', 'kfc', '맘스터치',
+      '파리바게뜨', '뚜레쥬르', '삼립'
     ];
 
     // =========================================================================
-    // (2) 모든 유틸리티 / 정규화 함수 (function 선언문 - 호이스팅 보장)
+    // (2) 모든 전역 상태 변수 단일 var 블록 선언 (TDZ 오류 원천 차단)
+    // =========================================================================
+    var settings = Object.assign({}, DEFAULT_SETTINGS);
+    var dietLogs = {};
+    var favorites = [];
+    var currentView = 'daily';
+    var currentDateStr = '';
+    var currentMeal = 'dinner';
+    var dayFilter = 'all';
+    var selectMode = false;
+    var selectedItems = new Set();
+    var weeklyGoalMode = 'sum';
+    var weeklyChartMetric = 'kcal';
+    var attachedImageBase64 = null;
+    var attachedImageMime = 'image/jpeg';
+    var lastParsedBackup = null;
+    var pasteDebounceTimer = null;
+    var webSearchMode = 'auto';
+    var editModalMeta = { sourceType: 'manual', sourceTitle: '', sourceUrl: '', locked: false };
+    var lastSearchLogs = null;
+    var lastQueryForFallback = '';
+    var searchTestRunning = false;
+
+    // =========================================================================
+    // (3) 유틸리티 및 데이터 정규화 함수
     // =========================================================================
     function round1(val) {
       return Math.round((Number(val) || 0) * 10) / 10;
@@ -767,6 +821,17 @@
       });
     }
 
+    function showToast(msg) {
+      var toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function () {
+        toast.classList.add('opacity-0');
+      }, 2800);
+    }
+
     function normalizeSettings(raw) {
       var src = raw && typeof raw === 'object' ? raw : {};
       var ws = src.webSearchMode;
@@ -789,8 +854,14 @@
       var carbs = round1(Math.max(0, Number(src.carbs) || 0));
       var fiberRaw = Number(src.fiber) || 0;
       var fiber = round1(Math.max(0, Math.min(fiberRaw, carbs)));
-      var allowedSource = ['web_verified', 'label_photo', 'favorite_locked', 'estimated', 'manual'];
-      var sourceType = allowedSource.indexOf(src.sourceType) > -1 ? src.sourceType : '';
+      var rawSt = String(src.sourceType || '').trim();
+      var sourceType = '';
+      if (rawSt === 'search' || rawSt === 'web_verified') sourceType = 'search';
+      else if (rawSt === 'label' || rawSt === 'label_photo') sourceType = 'label';
+      else if (rawSt === 'favorite_locked') sourceType = 'favorite_locked';
+      else if (rawSt === 'estimate' || rawSt === 'estimated') sourceType = 'estimate';
+      else if (rawSt === 'manual') sourceType = 'manual';
+      var sTitle = String(src.sourceTitle || src.sourceName || '').trim().slice(0, 60);
       return {
         id: src.id ? String(src.id) : ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
         name: String(src.name || '이름 없음').trim(),
@@ -803,7 +874,7 @@
         glycemicLoad: (src.glycemicLoad === '낮음' || src.glycemicLoad === '보통' || src.glycemicLoad === '높음') ? src.glycemicLoad : '보통',
         tip: typeof src.tip === 'string' ? src.tip.trim() : '',
         sourceType: sourceType,
-        sourceName: typeof src.sourceName === 'string' ? src.sourceName.trim().slice(0, 60) : '',
+        sourceTitle: sTitle,
         sourceUrl: safeHttpUrl(src.sourceUrl),
         locked: Boolean(src.locked)
       };
@@ -1048,45 +1119,8 @@
     }
 
     // =========================================================================
-    // (3) 모든 전역 상태 변수 단일 블록 선언 (TDZ 원천 차단, var 사용)
+    // (4) 기준 DB · 즐겨찾기 고정 · 제품명 감지 · 검색 모드
     // =========================================================================
-    var settings = normalizeSettings(DEFAULT_SETTINGS);
-    var dietLogs = {};
-    var favorites = DEFAULT_FAVORITES.map(normalizeFoodItem);
-    var currentView = 'daily';
-    var currentDateStr = getLocalDateString(new Date());
-    var currentMeal = getDefaultMealByTime();
-    var dayFilter = 'all';
-    var selectMode = false;
-    var selectedItems = new Set();
-    var weeklyGoalMode = 'sum';
-    var weeklyChartMetric = 'kcal';
-    var attachedImageBase64 = null;
-    var attachedImageMime = 'image/jpeg';
-    var lastParsedBackup = null;
-    var pasteDebounceTimer = null;
-    var webSearchMode = 'auto';
-    var editModalMeta = { sourceType: 'manual', sourceName: '', sourceUrl: '', locked: false };
-
-    // 전역 런타임 오류 로깅 (화면 멈춤 방지)
-    window.addEventListener('error', function (e) {
-      console.error('[혈당식단기 런타임 오류]', e.message, e.filename, e.lineno);
-    });
-
-    // =========================================================================
-    // (4) 비즈니스 로직 및 UI 렌더링 함수
-    // =========================================================================
-    function showToast(msg) {
-      var toast = document.getElementById('toast');
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.remove('opacity-0');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(function () {
-        toast.classList.add('opacity-0');
-      }, 2800);
-    }
-
     function cleanKeyText(str) {
       return String(str || '').toLowerCase().replace(/\s+/g, '');
     }
@@ -1100,7 +1134,6 @@
       return /\d+(\.\d+)?\s*(g|ml|그램|밀리리터)/i.test(withoutApprox);
     }
 
-    // 즐겨찾기(최대 20개) + 최근 기록(합계 최대 30개) 기준 DB 텍스트 생성
     function buildReferenceDbText() {
       var favLines = [];
       var seen = new Set();
@@ -1138,8 +1171,10 @@
       return out;
     }
 
-    // 즐겨찾기와 이름·분량 일치 시 저장 수치로 고정
-    function applyFavoriteLock(item) {
+    function applyFavoriteLock(item, mode) {
+      if (mode === 'always' && item && item.sourceType === 'search') {
+        return { item: item, wasLocked: false };
+      }
       var targetName = cleanKeyText(item.name);
       var targetAmount = cleanKeyText(item.amount);
       var targetNoApprox = stripApproxParen(item.amount);
@@ -1164,7 +1199,7 @@
             glycemicLoad: matched.glycemicLoad,
             tip: matched.tip,
             sourceType: 'favorite_locked',
-            sourceName: matched.sourceName || '즐겨찾기 고정값',
+            sourceTitle: matched.sourceTitle || '즐겨찾기 고정값',
             sourceUrl: matched.sourceUrl || '',
             locked: true
           }),
@@ -1175,16 +1210,12 @@
     }
 
     function setWebSearchMode(mode) {
-      if (mode !== 'auto' && mode !== 'always' && mode !== 'off') mode = 'auto';
+      if (mode !== 'auto' && mode !== 'always' && mode !== 'off') return;
       webSearchMode = mode;
       settings.webSearchMode = mode;
       saveToStorage(STORAGE_KEYS.SETTINGS, settings);
       renderWebSearchModeUI();
-      var labels = {
-        auto: '제품명 웹 검색: 자동 감지',
-        always: '제품명 웹 검색: 항상 검색',
-        off: '제품명 웹 검색: 끔 (AI 추정/기준 DB)'
-      };
+      var labels = { auto: '제품명 웹 검색: 자동', always: '제품명 웹 검색: 항상', off: '제품명 웹 검색: 끔' };
       showToast(labels[mode]);
     }
 
@@ -1193,8 +1224,47 @@
         var el = document.getElementById('ws-mode-' + m);
         if (!el) return;
         el.className = (m === webSearchMode)
-          ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold transition bg-white text-sky-700 shadow-sm'
-          : 'px-2.5 py-1 rounded-lg text-[10px] font-semibold transition text-slate-500 hover:text-slate-800';
+          ? 'px-2 py-1 rounded-lg text-[10px] font-bold transition bg-white text-sky-700 shadow-sm'
+          : 'px-2 py-1 rounded-lg text-[10px] font-semibold transition text-slate-500 hover:text-slate-800';
+      });
+    }
+
+    function openGoogleDirectSearch(customQuery) {
+      var q = String(customQuery || '').trim();
+      if (!q) {
+        var inputEl = document.getElementById('foodInput');
+        q = (inputEl && inputEl.value.trim()) || lastQueryForFallback || '';
+      }
+      if (!q) {
+        showToast('검색할 제품명을 입력창에 먼저 적어 주세요.');
+        return;
+      }
+      var url = 'https://www.google.com/search?q=' + encodeURIComponent(q + ' 영양성분');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function isLikelyProductName(textInput) {
+      var text = String(textInput || '').trim();
+      if (!text) return false;
+      var lower = text.toLowerCase();
+
+      for (var i = 0; i < KNOWN_BRAND_HINTS.length; i++) {
+        if (lower.indexOf(KNOWN_BRAND_HINTS[i]) > -1) return true;
+      }
+
+      var bareSimple = /^(현미밥|백미밥|잡곡밥|흑미밥|밥|우유|두유|무가당두유|달걀|계란|삶은달걀|반숙란|구운계란|깻잎|생깻잎|상추|시금치|시금치나물|브로콜리|고등어|고등어구이|연어|닭가슴살|사과|바나나|방울토마토|토마토|아몬드|호두|고구마|감자|김치|두부|오이|당근|양배추|양파|버섯)$/;
+      var flavorLineCue = /(페퍼|그릴|스팀|훈제|오리지널|제로|라이트|저당|무가당|슈가프리|디카페인|단백질|프로틴|쉐이크|셰이크|스파이시|갈릭|스테비아|알룰로스|그릭|크리스피|스모크)/i;
+      var productNounCue = /(닭가슴살|소시지|도시락|삼각김밥|샌드위치|김밥|라면|컵라면|두유|우유|요거트|아메리카노|라떼|베이글|프로틴바|핫바|그래놀라|시리얼|컵밥|드링크|음료)/i;
+      var packUnitCue = /\d+(\.\d+)?\s*(개|팩|봉|병|캔|컵|g|ml|그램)/i;
+
+      var tokens = text.split(/[,\n]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+      return tokens.some(function (tok) {
+        var core = tok.replace(/\d+(\.\d+)?\s*(g|kg|ml|l|장|개|알|공기|반공기|토막|컵|스푼|큰술|작은술|줄|조각|인분|팩|봉|병|캔)?/gi, '').replace(/[\s()]/g, '');
+        if (!core || bareSimple.test(core)) return false;
+        if (flavorLineCue.test(tok) && productNounCue.test(tok)) return true;
+        var wordCount = tok.replace(/\d+(\.\d+)?\s*(g|ml|개|팩|병|캔|봉|장|알|컵)/gi, '').trim().split(/\s+/).filter(Boolean).length;
+        if (wordCount >= 3 && packUnitCue.test(tok)) return true;
+        return wordCount >= 3;
       });
     }
 
@@ -1202,45 +1272,33 @@
       if (mode === 'off') return false;
       var text = String(textInput || '').trim();
       if (mode === 'always') return Boolean(text || hasImage);
-      if (!text) return false;
-
-      var lower = text.toLowerCase();
-      for (var i = 0; i < KNOWN_BRAND_HINTS.length; i++) {
-        if (lower.indexOf(KNOWN_BRAND_HINTS[i]) > -1) return true;
-      }
-
-      var bareSimple = /^(현미밥|백미밥|잡곡밥|흑미밥|밥|우유|두유|무가당두유|달걀|계란|삶은달걀|반숙란|구운계란|깻잎|생깻잎|상추|시금치|시금치나물|브로콜리|고등어|고등어구이|연어|닭가슴살|사과|바나나|방울토마토|토마토|아몬드|호두|고구마|감자|김치|두부|오이|당근|양배추|양파|버섯)$/;
-      var packagedCue = /(ml|캔|팩|스틱|포|병|봉|프로틴|쉐이크|셰이크|제로|라이트|스테비아|페퍼|그릴|훈제|스모크|크리스피|저당|무당|당제로|탄산|드링크|음료|단백질바|그래놀라|시리얼|컵밥|삼각김밥|도시락|샌드위치|핫바)/i;
-      var tokens = text.split(/[,\n]+/).map(function (t) { return t.trim(); }).filter(Boolean);
-
-      return tokens.some(function (tok) {
-        var core = tok.replace(/\d+(\.\d+)?\s*(g|kg|ml|l|장|개|알|공기|반공기|토막|컵|스푼|큰술|작은술|줄|조각|인분)?/gi, '').replace(/[\s()]/g, '');
-        if (!core || bareSimple.test(core)) return false;
-        if (packagedCue.test(tok)) return true;
-        var wordCount = tok.replace(/\d+(\.\d+)?\s*(g|ml|개|팩|병|캔|봉|장|알)/gi, '').trim().split(/\s+/).filter(Boolean).length;
-        return wordCount >= 3;
-      });
+      return isLikelyProductName(text);
     }
 
     function renderSourceBadge(item) {
       var st = item && item.sourceType ? item.sourceType : '';
-      if (st === 'web_verified') {
+      if (st === 'search') {
         var url = safeHttpUrl(item.sourceUrl);
         var link = url
           ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="underline ml-0.5 text-sky-700">출처 ↗</a>'
           : '';
         return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200 inline-flex items-center gap-0.5">🔍 검색 확인' + link + '</span>';
       }
-      if (st === 'label_photo') {
+      if (st === 'label') {
         return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-indigo-50 text-indigo-700 border-indigo-200">🏷️ 영양표 판독</span>';
       }
       if (st === 'favorite_locked') {
         return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200">⭐ 기준 고정</span>';
       }
+      if (st === 'estimate') {
+        return '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-slate-50 text-slate-500 border-slate-200">AI 추정</span>';
+      }
       return '';
     }
 
-    // 뷰 전환 / 기간 이동 / 끼니 선택 / 필터 / 일괄 삭제
+    // =========================================================================
+    // (5) 뷰 전환 · 기간 이동 · 끼니 선택 · 필터 · 일괄 삭제 · 이미지 첨부
+    // =========================================================================
     function switchView(view) {
       currentView = view;
       selectMode = false;
@@ -1369,7 +1427,6 @@
       showToast(deleted + '개 항목이 삭제되었습니다.');
     }
 
-    // 이미지 첨부 및 리사이즈 (canvas 1024px, JPEG 0.8)
     function handleImageUpload(event) {
       var file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -1406,7 +1463,55 @@
       if (container) container.classList.add('hidden');
     }
 
-    // Gemini API 호출 유틸 (지수 백오프 재시도)
+    // =========================================================================
+    // (6) Gemini API & 2단계 Google Search Grounding 파이프라인
+    // =========================================================================
+    function extractCandidateText(result) {
+      var cand = result && result.candidates && result.candidates[0];
+      var parts = (cand && cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : [];
+      if (parts.length === 0) return '';
+      var nonThought = parts.filter(function (p) {
+        return p && !p.thought && typeof p.text === 'string' && p.text.trim().length > 0;
+      });
+      if (nonThought.length > 0) {
+        return nonThought.map(function (p) { return p.text; }).join('\n').trim();
+      }
+      var anyText = parts.filter(function (p) {
+        return p && typeof p.text === 'string' && p.text.trim().length > 0;
+      });
+      return anyText.map(function (p) { return p.text; }).join('\n').trim();
+    }
+
+    function extractGroundingInfo(result) {
+      var cand = (result && result.candidates && result.candidates[0]) || {};
+      var meta = cand.groundingMetadata || cand.grounding_metadata || {};
+      var rawChunks = meta.groundingChunks || meta.grounding_chunks || [];
+      var rawQueries = meta.webSearchQueries || meta.web_search_queries || [];
+
+      var queries = [];
+      if (Array.isArray(rawQueries)) {
+        rawQueries.forEach(function (q) {
+          var qs = String(q || '').trim();
+          if (qs && queries.indexOf(qs) === -1) queries.push(qs);
+        });
+      }
+
+      var sources = [];
+      var seenUris = new Set();
+      if (Array.isArray(rawChunks)) {
+        rawChunks.forEach(function (chunk) {
+          var web = (chunk && chunk.web) || {};
+          var uri = safeHttpUrl(web.uri || web.url || '');
+          if (!uri || seenUris.has(uri)) return;
+          seenUris.add(uri);
+          var title = String(web.title || uri).trim().slice(0, 60);
+          sources.push({ index: sources.length + 1, title: title, uri: uri });
+        });
+      }
+
+      return { queries: queries, sources: sources };
+    }
+
     async function fetchWithRetry(url, options, maxRetries) {
       var retries = typeof maxRetries === 'number' ? maxRetries : 3;
       var delay = 1000;
@@ -1432,69 +1537,164 @@
       }
     }
 
-    // 1단계: Google Search Grounding (responseSchema 없이 단독 사용)
-    async function runWebSearchStage1(apiUrl, textInput, imgBase64, imgMime) {
-      var searchPrompt = '당신은 대한민국 시판 식품·편의점·단백질 제품 영양정보 검색 도우미입니다.\n' +
-        '사용자 입력 중 시판 브랜드·제품명이 포함된 항목은 Google 검색을 통해 제조사 공식몰, 식품영양성분 DB, 주요 유통처의 실제 영양성분표를 찾으세요.\n' +
-        '각 제품마다 정확한 제품명, 1회 제공량/총 내용량, 표기 열량(kcal), 총 탄수화물(g), 단백질(g), 지방(g), 식이섬유(g, 미기재 시 0g)를 정리하세요.\n' +
-        '일반 가정식/생채소(예: 깻잎 10장, 삶은 달걀 2개 등)는 웹 검색 대상이 아니므로 그대로 표시하세요.';
+    async function callSingleGroundingAttempt(apiKey, modelName, toolKey, promptText, imgBase64, imgMime) {
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent?key=' + encodeURIComponent(apiKey);
+      var toolObj = {};
+      toolObj[toolKey] = {};
 
-      var parts = [{ text: textInput ? ('분석 대상 음식: ' + textInput) : '사진 속 제품의 공식 영양정보를 검색해 주세요.' }];
+      var parts = [{ text: promptText }];
       if (imgBase64) {
         parts.push({ inlineData: { mimeType: imgMime, data: imgBase64 } });
       }
 
       var payload = {
-        systemInstruction: { parts: [{ text: searchPrompt }] },
         contents: [{ role: 'user', parts: parts }],
-        tools: [{ google_search: {} }],
-        generationConfig: { temperature: 0 }
+        tools: [toolObj]
       };
 
-      var res = await fetchWithRetry(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }, 1);
+      var started = Date.now();
+      var status = 0;
+      try {
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        status = res.status;
+        var elapsedMs = Date.now() - started;
 
-      var text = '';
-      var cand = res && res.candidates && res.candidates[0];
-      if (cand && cand.content && Array.isArray(cand.content.parts)) {
-        text = cand.content.parts.map(function (p) { return p.text || ''; }).join('\n').trim();
+        if (!res.ok) {
+          var errJson = await res.json().catch(function () { return {}; });
+          var errMsg = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : ('HTTP ' + status);
+          return { ok: false, model: modelName, toolKey: toolKey, status: status, elapsedMs: elapsedMs, errorMsg: errMsg, text: '', queries: [], sources: [] };
+        }
+
+        var data = await res.json();
+        var text = extractCandidateText(data);
+        var grounding = extractGroundingInfo(data);
+        return {
+          ok: true,
+          model: modelName,
+          toolKey: toolKey,
+          status: status,
+          elapsedMs: elapsedMs,
+          errorMsg: '',
+          text: text,
+          queries: grounding.queries,
+          sources: grounding.sources
+        };
+      } catch (e) {
+        return {
+          ok: false,
+          model: modelName,
+          toolKey: toolKey,
+          status: status || 0,
+          elapsedMs: Date.now() - started,
+          errorMsg: (e && e.message) ? e.message : '네트워크 오류',
+          text: '',
+          queries: [],
+          sources: []
+        };
       }
-
-      var chunks = (cand && cand.groundingMetadata && Array.isArray(cand.groundingMetadata.groundingChunks))
-        ? cand.groundingMetadata.groundingChunks
-        : [];
-      var sources = [];
-      var seenUrls = new Set();
-      chunks.forEach(function (c) {
-        var uri = safeHttpUrl(c && c.web && c.web.uri);
-        if (!uri || seenUrls.has(uri) || sources.length >= 12) return;
-        seenUrls.add(uri);
-        var title = String((c && c.web && c.web.title) || uri).trim().slice(0, 60);
-        sources.push({ index: sources.length, title: title, url: uri });
-      });
-
-      return { text: text, sources: sources };
     }
 
-    // 2단계: 1단계 검색 결과를 JSON 스키마로 구조화 변환
+    async function runWebSearchStage1(apiKey, preferredModel, textInput, imgBase64, imgMime, onProgress) {
+      var target = String(textInput || '').trim() || '사진 속 시판 제품';
+      var basePrompt =
+        '당신은 대한민국 시판 식품·편의점·단백질 제품 영양성분 검색 도우미입니다.\n' +
+        '반드시 google_search 도구를 먼저 호출해서 아래 음식/제품의 실제 영양성분표를 검색하세요.\n' +
+        '권장 검색어 예: "' + target + ' 영양성분", "' + target + ' 칼로리 탄수화물 단백질 지방 식이섬유 1회 제공량"\n\n' +
+        '요구사항:\n' +
+        '1. 제조사 공식몰, 식약처 식품영양성분 DB, 주요 판매페이지에 표기된 실제 수치를 우선 정리하세요.\n' +
+        '2. 각 제품별로 정확한 제품명, 1회 제공량/총 내용량(g/ml), 표기 열량(kcal), 총 탄수화물(g), 단백질(g), 지방(g), 식이섬유(g)를 사실 그대로 적으세요.\n' +
+        '3. 검색 결과에 식이섬유가 미표기되어 있으면 임의로 단정하지 말고 "식이섬유 미표기"라고 구분해 적으세요.\n' +
+        '4. 일반 가정식/생채소(예: 깻잎 10장, 삶은 달걀 2개 등)는 웹 검색 대상이 아님을 명시하세요.';
+
+      var forcedPrompt = basePrompt + '\n\n[중요] 반드시 Google Search 도구를 호출한 뒤 답하세요. 검색 쿼리 예: "' + target + ' 영양성분표"';
+
+      var modelChain = [];
+      [preferredModel].concat(SEARCH_MODEL_FALLBACKS).forEach(function (m) {
+        if (m && modelChain.indexOf(m) === -1) modelChain.push(m);
+      });
+
+      var attempts = [];
+      var bestResult = null;
+
+      for (var i = 0; i < modelChain.length; i++) {
+        var model = modelChain[i];
+        var toolKeys = ['google_search'];
+        if (typeof onProgress === 'function') {
+          onProgress('1/2단계: 시판 제품명 웹 검색 중 (' + model + ')...');
+        }
+
+        for (var t = 0; t < toolKeys.length; t++) {
+          var toolKey = toolKeys[t];
+          var res = await callSingleGroundingAttempt(apiKey, model, toolKey, basePrompt, imgBase64, imgMime);
+          attempts.push({
+            model: res.model,
+            toolKey: res.toolKey,
+            status: res.status,
+            ok: res.ok,
+            queryCount: res.queries.length,
+            sourceCount: res.sources.length,
+            elapsedMs: res.elapsedMs,
+            errorMsg: res.errorMsg
+          });
+
+          if (res.ok) {
+            bestResult = res;
+            if (res.queries.length === 0 && res.sources.length === 0) {
+              if (typeof onProgress === 'function') {
+                onProgress('1/2단계: 검색 도구 재호출 시도 중 (' + model + ')...');
+              }
+              var retryRes = await callSingleGroundingAttempt(apiKey, model, toolKey, forcedPrompt, imgBase64, imgMime);
+              attempts.push({
+                model: retryRes.model,
+                toolKey: retryRes.toolKey + ' (재시도)',
+                status: retryRes.status,
+                ok: retryRes.ok,
+                queryCount: retryRes.queries.length,
+                sourceCount: retryRes.sources.length,
+                elapsedMs: retryRes.elapsedMs,
+                errorMsg: retryRes.errorMsg
+              });
+              if (retryRes.ok && (retryRes.queries.length > 0 || retryRes.sources.length > 0 || retryRes.text.length > res.text.length)) {
+                bestResult = retryRes;
+              }
+            }
+            if (bestResult && (bestResult.sources.length > 0 || bestResult.queries.length > 0 || bestResult.text)) {
+              return { ok: true, result: bestResult, attempts: attempts };
+            }
+          } else {
+            var lowerErr = String(res.errorMsg || '').toLowerCase();
+            var isToolFieldErr = res.status === 400 && (lowerErr.indexOf('unknown name') > -1 || lowerErr.indexOf('invalid') > -1 || lowerErr.indexOf('google_search') > -1);
+            if (isToolFieldErr && toolKey === 'google_search' && toolKeys.indexOf('googleSearch') === -1) {
+              toolKeys.push('googleSearch');
+            }
+          }
+        }
+      }
+
+      var lastErr = attempts.length > 0 ? attempts[attempts.length - 1].errorMsg : '웹 검색 실패';
+      return { ok: false, result: bestResult, attempts: attempts, errorMsg: lastErr };
+    }
+
     async function runStructureStage2(apiUrl, textInput, stage1Text, sources, imgBase64, imgMime, refDbText) {
       var sourceListText = sources.length > 0
-        ? sources.map(function (s) { return '[' + s.index + '] ' + s.title; }).join('\n')
-        : '(출처 없음)';
+        ? sources.map(function (s) { return '[' + s.index + '] ' + s.title + ' - ' + s.uri; }).join('\n')
+        : '(확인된 출처 없음)';
 
-      var sysPrompt = '당신은 대한민국 식약처 식품영양성분 DB와 임상영양학에 정통한 한국형 혈당·식단 영양 분석가입니다.\n' +
+      var sysPrompt =
+        '당신은 대한민국 식약처 식품영양성분 DB와 임상영양학에 정통한 한국형 혈당·식단 영양 분석가입니다.\n' +
         '아래 [웹 검색 결과]와 [출처 목록]을 참고해 사용자가 입력한 음식을 개별 JSON 항목 배열로 변환하세요.\n' +
         '규칙:\n' +
         '1. 복합 식사는 반드시 개별 음식 항목으로 분리하세요.\n' +
         '2. carbs는 식이섬유 포함 총 탄수화물(g), fiber는 0 이상 carbs 이하의 식이섬유(g)입니다.\n' +
         '3. glycemicLoad는 반드시 "낮음", "보통", "높음" 중 하나만 사용하세요.\n' +
-        '4. 표준 중량 규칙: 중량(g/ml) 미기재 시 일반 생깻잎 1장 = 약 1.5g (10장 = 약 15g), 달걀 1개 = 약 50g, 밥 1공기 = 약 210g 기준으로 추정하고 amount에 "(약 Xg)"을 병기하세요.\n' +
-        '5. [웹 검색 결과]에서 실제 제품 영양성분표가 확인된 항목은 sourceType: "web_verified", 표기 열량(kcal)을 유지하고 sourceIndex에 [출처 목록] 번호(없으면 -1)를 넣으세요.\n' +
-        '6. 사진 속 영양정보 표를 직접 판독한 항목은 sourceType: "label_photo", sourceIndex: -1로 두고 표기 열량을 유지하세요.\n' +
-        '7. 일반 식재료나 미확인 추정 항목은 sourceType: "estimated", sourceIndex: -1로 두고 kcal = round(max(0, carbs - fiber)*4 + fiber*2 + protein*4 + fat*9) 공식을 따르세요.' +
+        '4. 표준 중량 규칙: 중량(g/ml) 미기재 시 일반 생깻잎 1장 = 약 1.5g(10장 = 약 15g), 달걀 1개 = 약 50g, 밥 1공기 = 약 210g 기준으로 추정하고 amount에 "(약 Xg)"을 병기하세요.\n' +
+        '5. [웹 검색 결과]에서 실제 제품 영양성분표가 확인된 항목은 sourceType: "search", 표기 열량(kcal)을 그대로 유지하고 sourceIndex에 [출처 목록] 번호(1..' + sources.length + ', 없으면 0)를 넣으세요.\n' +
+        '6. 사진 속 영양정보 표를 직접 판독한 항목은 sourceType: "label", sourceIndex: 0으로 두고 표기 열량을 유지하세요.\n' +
+        '7. 일반 식재료나 미확인 추정 항목은 sourceType: "estimate", sourceIndex: 0으로 두고 kcal = round(max(0, carbs - fiber)*4 + fiber*2 + protein*4 + fat*9) 공식을 따르세요.' +
         refDbText;
 
       var parts = [{ text: '[사용자 입력]\n' + textInput + '\n\n[웹 검색 결과]\n' + stage1Text + '\n\n[출처 목록]\n' + sourceListText }];
@@ -1502,7 +1702,7 @@
         parts.push({ inlineData: { mimeType: imgMime, data: imgBase64 } });
       }
 
-      var payload = {
+      var basePayload = {
         systemInstruction: { parts: [{ text: sysPrompt }] },
         contents: [{ role: 'user', parts: parts }],
         generationConfig: {
@@ -1537,30 +1737,48 @@
         }
       };
 
-      var result = await fetchWithRetry(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }, 2);
+      var result;
+      try {
+        result = await fetchWithRetry(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(basePayload)
+        }, 1);
+      } catch (err) {
+        var fallbackPayload = {
+          systemInstruction: { parts: [{ text: sysPrompt + '\n반드시 {"items":[...]} 형태의 순수 JSON만 출력하세요.' }] },
+          contents: [{ role: 'user', parts: parts }],
+          generationConfig: {
+            temperature: 0,
+            responseMimeType: 'application/json'
+          }
+        };
+        result = await fetchWithRetry(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(fallbackPayload)
+        }, 1);
+      }
 
-      var rawText = result && result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts[0]
-        ? result.candidates[0].content.parts[0].text
-        : '';
-      if (!rawText) throw new Error('AI 응답에서 영양 데이터를 찾지 못했습니다.');
-      return JSON.parse(rawText).items || [];
+      var rawText = extractCandidateText(result);
+      if (!rawText) throw new Error('Step 2 응답에서 영양 데이터를 찾지 못했습니다.');
+      var parsed = extractOuterJson(rawText);
+      if (parsed && Array.isArray(parsed.items)) return parsed.items;
+      if (Array.isArray(parsed)) return parsed;
+      throw new Error('Step 2 JSON 파싱에 실패했습니다.');
     }
 
-    // 단일 단계 AI 추정 (일반 식재료 또는 웹 검색 폴백용)
     async function runDirectEstimate(apiUrl, textInput, imgBase64, imgMime, refDbText) {
-      var sysPrompt = '당신은 대한민국 식약처 식품영양성분 DB와 임상영양학에 정통한 한국형 혈당·식단 영양 분석가입니다.\n' +
+      var sysPrompt =
+        '당신은 대한민국 식약처 식품영양성분 DB와 임상영양학에 정통한 한국형 혈당·식단 영양 분석가입니다.\n' +
         '사용자가 입력한 음식 텍스트 또는 사진을 개별 음식 항목 배열 JSON으로 반환하세요.\n' +
         '규칙:\n' +
         '1. 복합 식사는 반드시 개별 음식 항목으로 분리하세요.\n' +
         '2. carbs는 식이섬유 포함 총 탄수화물(g), fiber는 0 이상 carbs 이하의 식이섬유(g)입니다.\n' +
         '3. glycemicLoad는 반드시 "낮음", "보통", "높음" 중 하나만 사용하세요.\n' +
-        '4. 표준 중량 규칙: 중량(g/ml) 미기재 시 일반 생깻잎 1장 = 약 1.5g (10장 = 약 15g), 달걀 1개 = 약 50g, 밥 1공기 = 약 210g 기준으로 추정하고 amount에 "(약 Xg)"을 병기하세요.\n' +
-        '5. 첨부된 사진이 시판 제품 영양정보 표(영양성분표)라면 sourceType: "label_photo"로 두고 표기 열량과 수치를 그대로 읽으세요.\n' +
-        '6. 일반 추정 항목은 sourceType: "estimated"로 두고 kcal = round(max(0, carbs - fiber)*4 + fiber*2 + protein*4 + fat*9) 공식으로 계산하세요.' +
+        '4. 표준 중량 규칙: 중량(g/ml) 미기재 시 일반 생깻잎 1장 = 약 1.5g(10장 = 약 15g), 달걀 1개 = 약 50g, 밥 1공기 = 약 210g 기준으로 추정하고 amount에 "(약 Xg)"을 병기하세요.\n' +
+        '5. 첨부된 사진이 시판 제품 영양정보 표(영양성분표)라면 sourceType: "label"로 두고 표기 열량과 수치를 그대로 읽으세요.\n' +
+        '6. 일반 추정 항목은 sourceType: "estimate"로 두고 kcal = round(max(0, carbs - fiber)*4 + fiber*2 + protein*4 + fat*9) 공식으로 계산하세요.' +
         refDbText;
 
       var parts = [{ text: textInput ? ('먹은 음식: ' + textInput) : '첨부된 사진 속 음식을 분석해 각각의 영양성분(식이섬유 포함)과 혈당 부담도를 계산해 주세요.' }];
@@ -1606,13 +1824,200 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      }, 3);
+      }, 2);
 
-      var rawText = result && result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts[0]
-        ? result.candidates[0].content.parts[0].text
-        : '';
+      var rawText = extractCandidateText(result);
       if (!rawText) throw new Error('AI 응답에서 영양 데이터를 찾지 못했습니다.');
-      return JSON.parse(rawText).items || [];
+      var parsed = extractOuterJson(rawText);
+      if (parsed && Array.isArray(parsed.items)) return parsed.items;
+      if (Array.isArray(parsed)) return parsed;
+      throw new Error('AI 응답 JSON 파싱에 실패했습니다.');
+    }
+
+    function renderSearchStatusBanner(diag) {
+      var banner = document.getElementById('searchStatusBanner');
+      if (!banner) return;
+      if (!diag) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+
+      var attempts = Array.isArray(diag.attempts) ? diag.attempts : [];
+      var diagRowsHtml = attempts.map(function (a, i) {
+        var badge = a.ok ? '<span class="text-emerald-700 font-bold">HTTP ' + a.status + '</span>' : '<span class="text-rose-600 font-bold">실패(' + (a.status || 'ERR') + ')</span>';
+        return '<div class="text-[10px] font-mono text-slate-600 bg-white/80 border border-slate-200 rounded-lg px-2 py-1">' +
+          (i + 1) + '. ' + escapeHtml(a.model) + ' / ' + escapeHtml(a.toolKey) + ' → ' + badge +
+          ' · 쿼리 ' + a.queryCount + ' · 출처 ' + a.sourceCount + ' · ' + a.elapsedMs + 'ms' +
+          (a.errorMsg ? '<div class="text-rose-600 break-all mt-0.5">' + escapeHtml(a.errorMsg) + '</div>' : '') +
+          '</div>';
+      }).join('');
+
+      var sourcesHtml = '';
+      if (diag.sources && diag.sources.length > 0) {
+        sourcesHtml = '<div class="flex flex-wrap gap-1 mt-1.5">' +
+          diag.sources.slice(0, 6).map(function (s) {
+            var u = safeHttpUrl(s.uri || s.url);
+            if (!u) return '';
+            return '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold bg-white border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full hover:bg-emerald-50 truncate max-w-[180px]">[' + s.index + '] ' + escapeHtml(s.title) + ' ↗</a>';
+          }).join('') + '</div>';
+      }
+
+      var queriesHtml = '';
+      if (diag.queries && diag.queries.length > 0) {
+        queriesHtml = '<div class="text-[10px] text-slate-600 mt-1">검색어: ' + diag.queries.map(function (q) { return '<code class="bg-white px-1 py-0.5 rounded border border-slate-200">' + escapeHtml(q) + '</code>'; }).join(' ') + '</div>';
+      }
+
+      var fallbackButtonsHtml =
+        '<div class="flex flex-wrap gap-1.5 pt-1.5">' +
+        '<button type="button" onclick="openGoogleDirectSearch()" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[10px] font-bold transition">🔎 Google 직접 검색</button>' +
+        '<button type="button" onclick="copyGeminiWebSearchPrompt()" class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-200 hover:bg-sky-50 text-sky-700 text-[10px] font-bold transition">📋 제미나이 웹 검색 프롬프트 복사</button>' +
+        '<button type="button" onclick="toggleInlineSearchPaste()" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold transition">📥 검색 결과 붙여넣기 등록</button>' +
+        '</div>' +
+        '<div id="inlineSearchPasteBox" class="hidden pt-2 space-y-1.5">' +
+        '<textarea id="inlineSearchPasteInput" rows="4" placeholder="제미나이 웹/앱에서 검색 후 출력된 JSON 또는 마크다운 표를 여기에 붙여넣으세요." class="w-full rounded-xl border border-sky-200 bg-white p-2 text-[11px] font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>' +
+        '<div class="flex gap-1.5">' +
+        '<button type="button" onclick="applyInlineSearchPaste()" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold transition">현재 끼니에 바로 추가</button>' +
+        '<button type="button" onclick="toggleInlineSearchPaste()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 text-[11px] font-bold transition">닫기</button>' +
+        '</div></div>';
+
+      var boxClass = '', titleHtml = '', showFallback = false;
+      if (diag.status === 'verified') {
+        boxClass = 'bg-teal-50/90 border border-teal-200 text-teal-900';
+        titleHtml = '🔍 웹 검색 확인 완료 (쿼리 ' + diag.queries.length + '건 · 출처 ' + diag.sources.length + '건 · ' + escapeHtml(diag.model || '-') + ' · ' + (diag.elapsedMs || 0) + 'ms)';
+      } else if (diag.status === 'no_sources') {
+        boxClass = 'bg-amber-50 border border-amber-200 text-amber-900';
+        titleHtml = '⚠️ 검색은 실행됐으나 확인된 출처 링크가 없습니다 (' + escapeHtml(diag.model || '-') + ')';
+        showFallback = true;
+      } else {
+        boxClass = 'bg-amber-50 border border-rose-200 text-rose-900';
+        titleHtml = '⚠️ 웹 검색 실패 → AI 추정 대체 (' + escapeHtml(diag.reason || '원인 미상') + ')';
+        showFallback = true;
+      }
+
+      banner.className = 'mt-3 rounded-2xl p-3 text-xs space-y-1 ' + boxClass;
+      banner.innerHTML =
+        '<div class="flex items-start justify-between gap-2">' +
+        '<div class="font-bold text-[11px] leading-snug flex-1">' + titleHtml + '</div>' +
+        '<button type="button" onclick="toggleSearchDiagDetails()" class="text-[10px] font-bold underline whitespace-nowrap opacity-80 hover:opacity-100">상세 로그</button>' +
+        '</div>' +
+        queriesHtml + sourcesHtml +
+        (showFallback ? fallbackButtonsHtml : '') +
+        '<div id="searchDiagDetails" class="hidden pt-2 space-y-1 border-t border-black/10 mt-1.5">' + diagRowsHtml + '</div>';
+      banner.classList.remove('hidden');
+    }
+
+    function toggleSearchDiagDetails() {
+      var el = document.getElementById('searchDiagDetails');
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function toggleInlineSearchPaste() {
+      var el = document.getElementById('inlineSearchPasteBox');
+      if (!el) return;
+      el.classList.toggle('hidden');
+      if (!el.classList.contains('hidden')) {
+        var ta = document.getElementById('inlineSearchPasteInput');
+        if (ta) ta.focus();
+      }
+    }
+
+    function copyGeminiWebSearchPrompt() {
+      var q = lastQueryForFallback || (document.getElementById('foodInput') ? document.getElementById('foodInput').value.trim() : '');
+      if (!q) q = '[여기에 제품명 입력]';
+      var prompt = '아래 시판 제품의 실제 영양성분표를 웹 검색해서 JSON으로만 출력해 주세요.\n' +
+        '제품: ' + q + '\n\n' +
+        '출력 형식:\n' +
+        '{\n' +
+        '  "items": [\n' +
+        '    {\n' +
+        '      "name": "제품명",\n' +
+        '      "amount": "1회 제공량(예: 100g)",\n' +
+        '      "kcal": 0,\n' +
+        '      "carbs": 0,\n' +
+        '      "protein": 0,\n' +
+        '      "fat": 0,\n' +
+        '      "fiber": 0,\n' +
+        '      "glycemicLoad": "낮음",\n' +
+        '      "tip": "혈당/영양 한 줄 팁",\n' +
+        '      "sourceType": "search",\n' +
+        '      "sourceTitle": "출처명",\n' +
+        '      "sourceUrl": "https://실제출처URL"\n' +
+        '    }\n' +
+        '  ]\n' +
+        '}';
+      copyTextWithFallback(prompt, '제미나이 웹 검색 프롬프트가 복사되었습니다.', '제미나이 웹 검색 프롬프트 (길게 눌러 복사)');
+    }
+
+    function parseMarkdownTableRows(text) {
+      var lines = String(text || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l.indexOf('|') > -1; });
+      if (lines.length < 3) return [];
+      var rows = [];
+      for (var i = 2; i < lines.length; i++) {
+        var cols = lines[i].split('|').map(function (c) { return c.trim(); }).filter(function (c) { return c.length > 0; });
+        if (cols.length >= 6 && !/^-+$/.test(cols[0])) {
+          rows.push({
+            name: cols[0],
+            amount: cols[1] || '1회분',
+            kcal: parseFloat(cols[2]) || 0,
+            carbs: parseFloat(cols[3]) || 0,
+            protein: parseFloat(cols[4]) || 0,
+            fat: parseFloat(cols[5]) || 0,
+            fiber: parseFloat(cols[6]) || 0,
+            glycemicLoad: '보통',
+            tip: '',
+            sourceType: 'search',
+            sourceTitle: '수동 검색 붙여넣기'
+          });
+        }
+      }
+      return rows;
+    }
+
+    function applyInlineSearchPaste() {
+      var ta = document.getElementById('inlineSearchPasteInput');
+      var raw = ta ? ta.value.trim() : '';
+      if (!raw) {
+        showToast('붙여넣은 내용이 없습니다.');
+        return;
+      }
+
+      var items = [];
+      var parsed = extractOuterJson(raw);
+      if (parsed && Array.isArray(parsed.items)) items = parsed.items;
+      else if (Array.isArray(parsed)) items = parsed;
+      else if (parsed && typeof parsed === 'object' && parsed.name) items = [parsed];
+      else items = parseMarkdownTableRows(raw);
+
+      if (!items || items.length === 0) {
+        showToast('JSON 또는 마크다운 표 형식을 인식하지 못했습니다.');
+        return;
+      }
+
+      var dayLog = ensureDateLog(currentDateStr);
+      items.forEach(function (it) {
+        dayLog[currentMeal].push(normalizeFoodItem({
+          name: it.name,
+          amount: it.amount,
+          kcal: it.kcal,
+          carbs: it.carbs,
+          protein: it.protein,
+          fat: it.fat,
+          fiber: it.fiber,
+          glycemicLoad: it.glycemicLoad,
+          tip: it.tip,
+          sourceType: it.sourceType || 'search',
+          sourceTitle: it.sourceTitle || it.sourceName || '수동 검색 붙여넣기',
+          sourceUrl: it.sourceUrl || ''
+        }));
+      });
+
+      saveToStorage(STORAGE_KEYS.LOGS, dietLogs);
+      if (ta) ta.value = '';
+      var box = document.getElementById('inlineSearchPasteBox');
+      if (box) box.classList.add('hidden');
+      renderAll();
+      showToast(items.length + '개 항목이 ' + MEAL_GUIDES[currentMeal].label + '에 추가되었습니다.');
     }
 
     async function analyzeFood() {
@@ -1623,6 +2028,8 @@
         showToast('먹은 음식을 입력하거나 사진을 첨부해 주세요.');
         return;
       }
+
+      lastQueryForFallback = textInput;
 
       var btn = document.getElementById('analyzeBtn');
       var btnText = document.getElementById('analyzeBtnText');
@@ -1635,30 +2042,59 @@
       btnText.textContent = '분석 중...';
       loadingBanner.classList.remove('hidden');
       errorBanner.classList.add('hidden');
+      renderSearchStatusBanner(null);
 
       try {
         var apiKey = settings.apiKey ? settings.apiKey.trim() : '';
         var modelName = settings.model || 'gemini-3-flash-preview';
-        var apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent?key=' + apiKey;
+        var apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent?key=' + encodeURIComponent(apiKey);
         var refDbText = buildReferenceDbText();
 
         var useSearch = shouldRunWebSearch(textInput, hasImg, webSearchMode);
         var rawItems = [];
         var groundedSources = [];
-        var searchFallback = false;
+        var searchDiag = null;
 
         if (useSearch) {
-          if (loadingMsg) loadingMsg.textContent = '1/2 단계: 시판 제품 공식 영양성분표를 웹에서 검색 중입니다...';
-          try {
-            var stage1 = await runWebSearchStage1(apiUrl, textInput, attachedImageBase64, attachedImageMime);
-            groundedSources = stage1.sources || [];
-            if (!stage1.text) throw new Error('empty_stage1');
-            if (loadingMsg) loadingMsg.textContent = '2/2 단계: 검색된 영양성분과 기준 DB를 반영해 정리 중입니다...';
-            rawItems = await runStructureStage2(apiUrl, textInput, stage1.text, groundedSources, attachedImageBase64, attachedImageMime, refDbText);
-          } catch (sErr) {
-            searchFallback = true;
-            if (loadingMsg) loadingMsg.textContent = '웹 검색이 원활하지 않아 AI 평균 추정으로 전환 중입니다...';
+          var s1 = await runWebSearchStage1(apiKey, modelName, textInput, attachedImageBase64, attachedImageMime, function (msg) {
+            if (loadingMsg) loadingMsg.textContent = msg;
+          });
+
+          if (s1.ok && s1.result) {
+            var stage1Res = s1.result;
+            groundedSources = stage1Res.sources || [];
+            if (loadingMsg) loadingMsg.textContent = '2/2단계: 검색된 영양성분을 JSON으로 정리 중...';
+            try {
+              rawItems = await runStructureStage2(apiUrl, textInput, stage1Res.text, groundedSources, attachedImageBase64, attachedImageMime, refDbText);
+              searchDiag = {
+                status: groundedSources.length > 0 ? 'verified' : 'no_sources',
+                model: stage1Res.model,
+                elapsedMs: stage1Res.elapsedMs,
+                queries: stage1Res.queries,
+                sources: groundedSources,
+                attempts: s1.attempts
+              };
+            } catch (s2Err) {
+              if (loadingMsg) loadingMsg.textContent = '검색 결과 구조화 실패 → AI 추정으로 전환 중...';
+              rawItems = await runDirectEstimate(apiUrl, textInput, attachedImageBase64, attachedImageMime, refDbText);
+              searchDiag = {
+                status: 'failed',
+                reason: 'Step 2 구조화 실패: ' + ((s2Err && s2Err.message) || '파싱 오류'),
+                queries: stage1Res.queries,
+                sources: groundedSources,
+                attempts: s1.attempts
+              };
+            }
+          } else {
+            if (loadingMsg) loadingMsg.textContent = '웹 검색 실패 → AI 추정으로 전환 중...';
             rawItems = await runDirectEstimate(apiUrl, textInput, attachedImageBase64, attachedImageMime, refDbText);
+            searchDiag = {
+              status: 'failed',
+              reason: s1.errorMsg || '검색 도구 호출 실패',
+              queries: [],
+              sources: [],
+              attempts: s1.attempts
+            };
           }
         } else {
           if (loadingMsg) loadingMsg.textContent = '식약처 평균 DB 기준으로 탄·단·지·식이섬유와 혈당 부담도를 계산 중입니다...';
@@ -1670,19 +2106,24 @@
         }
 
         var dayLog = ensureDateLog(currentDateStr);
-        var webCount = 0, labelCount = 0, lockCount = 0;
+        var searchCount = 0, labelCount = 0, lockCount = 0;
 
         rawItems.forEach(function (ri) {
-          var st = (ri.sourceType === 'web_verified' || ri.sourceType === 'label_photo' || ri.sourceType === 'estimated') ? ri.sourceType : 'estimated';
-          var sUrl = '';
-          var sName = '';
-          if (st === 'web_verified') {
-            var idx = typeof ri.sourceIndex === 'number' ? ri.sourceIndex : -1;
-            if (groundedSources.length > 0 && idx >= 0 && idx < groundedSources.length) {
-              sUrl = groundedSources[idx].url;
-              sName = groundedSources[idx].title;
-            } else if (groundedSources.length === 0) {
-              st = 'estimated';
+          var rawSt = String(ri.sourceType || '').trim();
+          var st = (rawSt === 'search' || rawSt === 'web_verified') ? 'search'
+            : ((rawSt === 'label' || rawSt === 'label_photo') ? 'label' : 'estimate');
+
+          var sUrl = '', sTitle = '';
+          if (st === 'search') {
+            var idx = typeof ri.sourceIndex === 'number' ? ri.sourceIndex : 0;
+            if (groundedSources.length > 0 && idx >= 1 && idx <= groundedSources.length) {
+              sUrl = groundedSources[idx - 1].uri;
+              sTitle = groundedSources[idx - 1].title;
+            } else if (groundedSources.length > 0) {
+              sUrl = groundedSources[0].uri;
+              sTitle = groundedSources[0].title;
+            } else {
+              st = 'estimate';
             }
           }
 
@@ -1697,21 +2138,21 @@
             glycemicLoad: ri.glycemicLoad,
             tip: ri.tip,
             sourceType: st,
-            sourceName: sName,
+            sourceTitle: sTitle,
             sourceUrl: sUrl,
             locked: false
           });
 
-          var lockRes = applyFavoriteLock(normalized);
+          var lockRes = applyFavoriteLock(normalized, webSearchMode);
           var finalItem = lockRes.item;
           if (lockRes.wasLocked) {
             lockCount += 1;
           } else {
-            if (finalItem.sourceType !== 'web_verified' && finalItem.sourceType !== 'label_photo') {
+            if (finalItem.sourceType !== 'search' && finalItem.sourceType !== 'label') {
               finalItem.kcal = calcStandardKcal(finalItem.carbs, finalItem.protein, finalItem.fat, finalItem.fiber);
             }
-            if (finalItem.sourceType === 'web_verified') webCount += 1;
-            else if (finalItem.sourceType === 'label_photo') labelCount += 1;
+            if (finalItem.sourceType === 'search') searchCount += 1;
+            else if (finalItem.sourceType === 'label') labelCount += 1;
           }
           dayLog[currentMeal].push(finalItem);
         });
@@ -1721,17 +2162,16 @@
         clearImage();
         renderAll();
 
-        if (searchFallback) {
-          showToast('웹 검색 실패로 AI 추정치로 추가되었습니다.');
-        } else {
-          var tags = [];
-          if (webCount > 0) tags.push('검색 확인 ' + webCount);
-          if (labelCount > 0) tags.push('영양표 ' + labelCount);
-          if (lockCount > 0) tags.push('고정 ' + lockCount);
-          showToast(tags.length > 0
-            ? rawItems.length + '개 추가 (' + tags.join(' · ') + ')'
-            : rawItems.length + '개 음식이 ' + MEAL_GUIDES[currentMeal].label + '에 추가되었습니다.');
-        }
+        lastSearchLogs = searchDiag;
+        renderSearchStatusBanner(searchDiag);
+
+        var tags = [];
+        if (searchCount > 0) tags.push('검색 확인 ' + searchCount);
+        if (labelCount > 0) tags.push('영양표 ' + labelCount);
+        if (lockCount > 0) tags.push('고정 ' + lockCount);
+        showToast(tags.length > 0
+          ? rawItems.length + '개 추가 (' + tags.join(' · ') + ')'
+          : rawItems.length + '개 음식이 ' + MEAL_GUIDES[currentMeal].label + '에 추가되었습니다.');
       } catch (err) {
         var msgEl = document.getElementById('errorBannerMsg');
         if (msgEl) msgEl.textContent = (err && err.message) ? err.message : '네트워크 또는 API 연결을 확인해 주세요.';
@@ -1745,13 +2185,13 @@
     }
 
     // =========================================================================
-    // 화면 렌더링 함수
+    // (7) 화면 렌더링 (renderAll, 헤더, 대시보드, 끼니 목록, 주간, 월간)
     // =========================================================================
     function renderAll() {
       ['daily', 'weekly', 'monthly'].forEach(function (v) {
-        var tab = document.getElementById('view-tab-' + v);
-        if (!tab) return;
-        tab.className = (v === currentView)
+        var el = document.getElementById('view-tab-' + v);
+        if (!el) return;
+        el.className = (v === currentView)
           ? 'py-1.5 rounded-xl text-xs font-bold transition bg-white text-emerald-700 shadow-sm'
           : 'py-1.5 rounded-xl text-xs font-semibold transition text-slate-500 hover:text-slate-800';
       });
@@ -1976,7 +2416,6 @@
       }).join('');
     }
 
-    // 주간 합계 뷰
     function setWeeklyGoalMode(mode) { weeklyGoalMode = mode; renderWeeklyView(); }
     function setWeeklyChartMetric(metric) { weeklyChartMetric = metric; renderWeeklyView(); }
 
@@ -2067,7 +2506,6 @@
         '</section>';
     }
 
-    // 월간 합계 뷰
     function renderMonthlyView() {
       var mRange = getMonthRange(currentDateStr);
       var agg = aggregateDates(mRange.dates);
@@ -2138,7 +2576,9 @@
         '</section>';
     }
 
-    // 모달 1: 수정 / 직접 입력 모달
+    // =========================================================================
+    // (8) 모달 1: 수정 / 직접 입력 모달
+    // =========================================================================
     function updateModalNetCarbsPreview() {
       var c = Number(document.getElementById('editCarbs').value) || 0;
       var p = Number(document.getElementById('editProtein').value) || 0;
@@ -2170,10 +2610,10 @@
         ? '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer" class="font-bold underline text-sky-700 whitespace-nowrap">출처 ↗</a>'
         : '';
 
-      if (st === 'web_verified') {
+      if (st === 'search') {
         box.className = 'rounded-2xl border border-sky-200 bg-sky-50 text-sky-900 px-3.5 py-2.5 text-[11px] flex items-center justify-between gap-2';
-        box.innerHTML = '<span><strong>🔍 웹 검색 확인</strong>' + (meta.sourceName ? ' · ' + escapeHtml(meta.sourceName) : '') + '</span>' + linkHtml;
-      } else if (st === 'label_photo') {
+        box.innerHTML = '<span><strong>🔍 웹 검색 확인</strong>' + (meta.sourceTitle ? ' · ' + escapeHtml(meta.sourceTitle) : '') + '</span>' + linkHtml;
+      } else if (st === 'label') {
         box.className = 'rounded-2xl border border-indigo-200 bg-indigo-50 text-indigo-900 px-3.5 py-2.5 text-[11px] flex items-center justify-between gap-2';
         box.innerHTML = '<span><strong>🏷️ 영양표 사진 판독</strong> · 표기 열량 우선 유지</span>' + linkHtml;
       } else if (st === 'favorite_locked') {
@@ -2181,7 +2621,7 @@
         box.innerHTML = '<span><strong>⭐ 즐겨찾기 기준 고정</strong> · 저장된 수치 적용</span>' + linkHtml;
       } else {
         box.className = 'rounded-2xl border border-slate-200 bg-slate-50 text-slate-600 px-3.5 py-2.5 text-[11px] flex items-center justify-between gap-2';
-        box.innerHTML = '<span><strong>추정치</strong> · 식약처 평균 DB 및 표준 공식 기준</span>';
+        box.innerHTML = '<span><strong>AI 추정</strong> · 식약처 평균 DB 및 표준 공식 기준</span>';
       }
       box.classList.remove('hidden');
     }
@@ -2198,8 +2638,8 @@
         var item = dayLog[targetMeal].find(function (i) { return i.id === itemId; });
         if (!item) return;
         editModalMeta = {
-          sourceType: item.sourceType || 'estimated',
-          sourceName: item.sourceName || '',
+          sourceType: item.sourceType || 'estimate',
+          sourceTitle: item.sourceTitle || '',
           sourceUrl: item.sourceUrl || '',
           locked: Boolean(item.locked)
         };
@@ -2216,7 +2656,7 @@
         document.getElementById('editTip').value = item.tip || '';
         deleteBtn.classList.remove('hidden');
       } else {
-        editModalMeta = { sourceType: 'manual', sourceName: '', sourceUrl: '', locked: false };
+        editModalMeta = { sourceType: 'manual', sourceTitle: '', sourceUrl: '', locked: false };
         document.getElementById('editModalTitle').textContent = MEAL_GUIDES[targetMeal].label + ' 직접 입력';
         document.getElementById('editItemId').value = '';
         document.getElementById('editForm').reset();
@@ -2255,7 +2695,7 @@
         glycemicLoad: document.getElementById('editGlycemic').value,
         tip: document.getElementById('editTip').value.trim(),
         sourceType: editModalMeta.sourceType || 'manual',
-        sourceName: editModalMeta.sourceName || '',
+        sourceTitle: editModalMeta.sourceTitle || '',
         sourceUrl: editModalMeta.sourceUrl || '',
         locked: Boolean(editModalMeta.locked)
       });
@@ -2293,7 +2733,9 @@
       showToast('삭제되었습니다.');
     }
 
-    // 모달 2: 즐겨찾기 관리
+    // =========================================================================
+    // (9) 모달 2: 즐겨찾기 관리
+    // =========================================================================
     function toggleFavorite(mealKey, itemId) {
       var dayLog = ensureDateLog(currentDateStr);
       var item = dayLog[mealKey].find(function (i) { return i.id === itemId; });
@@ -2315,7 +2757,7 @@
           glycemicLoad: item.glycemicLoad,
           tip: item.tip,
           sourceType: item.sourceType,
-          sourceName: item.sourceName,
+          sourceTitle: item.sourceTitle,
           sourceUrl: item.sourceUrl,
           locked: true
         }));
@@ -2340,6 +2782,7 @@
 
     function renderFavoritesList() {
       var c = document.getElementById('favoritesListContainer');
+      if (!c) return;
       if (favorites.length === 0) {
         c.innerHTML = '<div class="py-10 text-center text-xs text-slate-400">저장된 즐겨찾기가 없습니다.<br>식단 항목 오른쪽 ⭐ 버튼을 눌러 추가해 보세요.</div>';
         return;
@@ -2351,7 +2794,8 @@
           '<div class="text-[11px] text-slate-500 mt-0.5">' + fav.kcal + ' kcal · 탄 ' + fav.carbs + ' · 단 ' + fav.protein + ' · 지 ' + fav.fat + ' · <span class="text-teal-700 font-semibold">식이 ' + (Number(fav.fiber) || 0) + 'g</span></div></div>' +
           '<div class="flex items-center gap-1">' +
           '<button type="button" onclick="addFavoriteToCurrentMeal(' + idx + ')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 transition">+ 추가</button>' +
-          '<button type="button" onclick="removeFavorite(' + idx + ')" class="p-1.5 text-slate-400 hover:text-rose-500 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div></div>';
+          '<button type="button" onclick="removeFavorite(' + idx + ')" class="p-1.5 text-slate-400 hover:text-rose-500 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>' +
+          '</div></div>';
       }).join('');
     }
 
@@ -2360,7 +2804,6 @@
       if (!fav) return;
       var dayLog = ensureDateLog(currentDateStr);
       dayLog[currentMeal].push(normalizeFoodItem({
-        id: 'item-' + Date.now(),
         name: fav.name,
         amount: fav.amount,
         kcal: fav.kcal,
@@ -2371,7 +2814,7 @@
         glycemicLoad: fav.glycemicLoad,
         tip: fav.tip,
         sourceType: 'favorite_locked',
-        sourceName: fav.sourceName || '즐겨찾기 고정값',
+        sourceTitle: fav.sourceTitle || '즐겨찾기',
         sourceUrl: fav.sourceUrl || '',
         locked: true
       }));
@@ -2389,7 +2832,67 @@
       if (currentView === 'daily') renderFoodList();
     }
 
-    // 모달 3: 설정 모달
+    // =========================================================================
+    // (10) 모달 3: 설정 모달 + API 키 표시/숨김 + 웹 검색 연결 테스트
+    // =========================================================================
+    function toggleApiKeyVisibility() {
+      var input = document.getElementById('setApiKey');
+      if (!input) return;
+      input.type = (input.type === 'password') ? 'text' : 'password';
+    }
+
+    async function runSettingsSearchTest() {
+      if (searchTestRunning) return;
+      var btn = document.getElementById('testSearchBtn');
+      var resBox = document.getElementById('searchTestResult');
+      var queryEl = document.getElementById('testSearchQuery');
+      var apiKey = document.getElementById('setApiKey').value.trim();
+      var model = document.getElementById('setModel').value;
+      var query = (queryEl && queryEl.value.trim()) || '한트바커 페퍼 그릴 닭가슴살 100g';
+
+      searchTestRunning = true;
+      btn.disabled = true;
+      btn.textContent = '테스트 중...';
+      resBox.className = 'text-[11px] rounded-xl border border-sky-200 bg-sky-50 text-sky-900 p-2.5';
+      resBox.innerHTML = 'Google Search Grounding 연결을 확인하고 있습니다...';
+      resBox.classList.remove('hidden');
+
+      try {
+        var s1 = await runWebSearchStage1(apiKey, model, query, null, 'image/jpeg', null);
+        var lastAttempt = s1.attempts && s1.attempts.length > 0 ? s1.attempts[s1.attempts.length - 1] : {};
+        if (s1.ok && s1.result) {
+          var r = s1.result;
+          var linksHtml = r.sources.length > 0
+            ? '<div class="flex flex-wrap gap-1 mt-1">' + r.sources.slice(0, 5).map(function (src) {
+                var u = safeHttpUrl(src.uri);
+                return u ? '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener noreferrer" class="underline text-sky-700 bg-white border border-sky-200 px-1.5 py-0.5 rounded-full text-[10px]">[' + src.index + '] ' + escapeHtml(src.title) + ' ↗</a>' : '';
+              }).join('') + '</div>'
+            : '<div class="text-amber-700 text-[10px] mt-1">출처 링크가 반환되지 않았습니다.</div>';
+
+          resBox.className = 'text-[11px] rounded-xl border ' + (r.sources.length > 0 ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900') + ' p-2.5 space-y-1';
+          resBox.innerHTML =
+            '<div class="font-bold">' + (r.sources.length > 0 ? '✅ 웹 검색 성공' : '⚠️ HTTP 200 (출처 0건)') + ' · ' + escapeHtml(r.model) + ' (' + escapeHtml(r.toolKey) + ')</div>' +
+            '<div class="text-[10px]">HTTP ' + r.status + ' · ' + r.elapsedMs + 'ms · 쿼리 ' + r.queries.length + '건 · 출처 ' + r.sources.length + '건</div>' +
+            (r.queries.length > 0 ? '<div class="text-[10px] text-slate-600">검색어: ' + escapeHtml(r.queries.join(', ')) + '</div>' : '') +
+            linksHtml;
+        } else {
+          resBox.className = 'text-[11px] rounded-xl border border-rose-200 bg-rose-50 text-rose-900 p-2.5 space-y-1';
+          resBox.innerHTML =
+            '<div class="font-bold">❌ 웹 검색 실패 · ' + escapeHtml(lastAttempt.model || model) + ' (' + escapeHtml(lastAttempt.toolKey || 'google_search') + ')</div>' +
+            '<div class="text-[10px]">HTTP ' + (lastAttempt.status || 'ERR') + ' · ' + (lastAttempt.elapsedMs || 0) + 'ms</div>' +
+            '<div class="text-[10px] font-mono break-all">' + escapeHtml(s1.errorMsg || '알 수 없는 오류') + '</div>' +
+            '<div class="text-[10px] text-slate-600 pt-1 border-t border-rose-200">흔한 원인: ① 미리보기 프록시의 tools 제한 ② API 키/모델의 Grounding 미지원 ③ 키 형식과 엔드포인트 불일치</div>';
+        }
+      } catch (e) {
+        resBox.className = 'text-[11px] rounded-xl border border-rose-200 bg-rose-50 text-rose-900 p-2.5';
+        resBox.textContent = '테스트 오류: ' + ((e && e.message) || '알 수 없는 오류');
+      } finally {
+        searchTestRunning = false;
+        btn.disabled = false;
+        btn.textContent = '🔍 웹 검색 테스트';
+      }
+    }
+
     function openSettingsModal() {
       document.getElementById('setKcal').value = settings.kcal;
       document.getElementById('setCarbs').value = settings.carbs;
@@ -2398,6 +2901,7 @@
       document.getElementById('setFiber').value = settings.fiber;
       document.getElementById('setDinnerCarbs').value = settings.dinnerCarbsLimit;
       document.getElementById('setApiKey').value = settings.apiKey || '';
+      document.getElementById('setApiKey').type = 'password';
       document.getElementById('setModel').value = settings.model || 'gemini-3-flash-preview';
       document.getElementById('setWebSearchMode').value = settings.webSearchMode || 'auto';
       var m = document.getElementById('settingsModal');
@@ -2430,7 +2934,9 @@
       showToast('설정이 저장되었습니다.');
     }
 
-    // 모달 4: JSON / 콘솔 출력 자동 인식 & 백업·복원 모달
+    // =========================================================================
+    // (11) 모달 4: JSON / 콘솔 출력 자동 인식 & 백업·복원 모달
+    // =========================================================================
     function openBackupModal() {
       var m = document.getElementById('backupModal');
       m.classList.remove('hidden');
@@ -2730,7 +3236,7 @@
     }
 
     // =========================================================================
-    // (5) 앱 초기화 안전 실행 (iframe/미리보기 환경 완벽 대응)
+    // (12) 앱 초기화 안전 실행
     // =========================================================================
     function initApp() {
       try {
