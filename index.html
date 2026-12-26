@@ -428,11 +428,11 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-emerald-600 mb-1">단백질 (g)</label>
-            <input type="number" step="0.1" min="0" id="editProtein" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            <input type="number" step="0.1" min="0" id="editProtein" required oninput="updateModalNetCarbsPreview()" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold text-sky-600 mb-1">지방 (g)</label>
-            <input type="number" step="0.1" min="0" id="editFat" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:outline-none" />
+            <input type="number" step="0.1" min="0" id="editFat" required oninput="updateModalNetCarbsPreview()" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-400 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold text-teal-700 mb-1">식이섬유 (g)</label>
@@ -440,10 +440,16 @@
           </div>
         </div>
 
-        <!-- 실시간 예상 순탄수 -->
-        <div class="bg-teal-50 border border-teal-100 rounded-xl px-3.5 py-2 flex items-center justify-between text-xs">
-          <span class="font-semibold text-teal-800">예상 순탄수 (탄수화물 − 식이섬유)</span>
-          <strong id="editNetCarbsPreview" class="text-teal-900 font-extrabold">0g</strong>
+        <!-- 실시간 예상 순탄수 & 공식 기준 열량 -->
+        <div class="bg-teal-50 border border-teal-100 rounded-xl px-3.5 py-2 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-teal-800">예상 순탄수 (탄수화물 − 식이섬유)</span>
+            <strong id="editNetCarbsPreview" class="text-teal-900 font-extrabold">0g</strong>
+          </div>
+          <div class="pt-1.5 border-t border-teal-200/70 flex items-center justify-between gap-2">
+            <span class="text-teal-800 font-medium">공식 기준 열량 <strong id="editStdKcalPreview" class="text-teal-900 font-extrabold ml-1">0 kcal</strong></span>
+            <button type="button" onclick="applyStdKcalToEditForm()" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition flex-shrink-0">열량에 적용</button>
+          </div>
         </div>
 
         <div>
@@ -694,6 +700,90 @@
 
     function calcNetCarbs(carbs, fiber) {
       return round1(Math.max(0, (Number(carbs) || 0) - (Number(fiber) || 0)));
+    }
+
+    // 표준 열량 계산 공식: 순탄수×4 + 식이섬유×2 + 단백질×4 + 지방×9
+    function calcStandardKcal(carbs, protein, fat, fiber) {
+      const c = Math.max(0, Number(carbs) || 0);
+      const p = Math.max(0, Number(protein) || 0);
+      const fa = Math.max(0, Number(fat) || 0);
+      const f = Math.max(0, Math.min(Number(fiber) || 0, c));
+      return Math.round(Math.max(0, c - f) * 4 + f * 2 + p * 4 + fa * 9);
+    }
+
+    function cleanMatchText(str) {
+      return String(str || '').toLowerCase().replace(/\s+/g, '');
+    }
+
+    function stripApproxParen(str) {
+      return cleanMatchText(str).replace(/\(약[^)]*\)/g, '');
+    }
+
+    function hasExactWeightUnit(str) {
+      const withoutApprox = String(str || '').replace(/\(약[^)]*\)/g, '');
+      return /\d+(\.\d+)?\s*(g|ml|그램|밀리리터)/i.test(withoutApprox);
+    }
+
+    // 즐겨찾기(우선, 최대 20개) + 최근 기록(중복 제외, 총합 최대 30개) 기준 DB 텍스트 생성
+    function buildReferenceDbText() {
+      const favLines = [];
+      const seenKeys = new Set();
+
+      favorites.slice(0, 20).forEach(f => {
+        const key = cleanMatchText(f.name);
+        if (!key) return;
+        seenKeys.add(key);
+        favLines.push(`- ${f.name} (${f.amount}): ${f.kcal}kcal, 탄${f.carbs}g, 단${f.protein}g, 지${f.fat}g, 식이${Number(f.fiber) || 0}g`);
+      });
+
+      const recentLines = [];
+      const totalLimit = 30;
+      const dateKeys = Object.keys(dietLogs).sort().reverse();
+      for (const dk of dateKeys) {
+        if (favLines.length + recentLines.length >= totalLimit) break;
+        const day = dietLogs[dk];
+        if (!day || typeof day !== 'object') continue;
+        for (const mk of MEAL_ORDER) {
+          const list = Array.isArray(day[mk]) ? day[mk] : [];
+          for (const it of list) {
+            if (favLines.length + recentLines.length >= totalLimit) break;
+            const key = cleanMatchText(it.name);
+            if (!key || seenKeys.has(key)) continue;
+            seenKeys.add(key);
+            recentLines.push(`- ${it.name} (${it.amount}): ${it.kcal}kcal, 탄${it.carbs}g, 단${it.protein}g, 지${it.fat}g, 식이${Number(it.fiber) || 0}g`);
+          }
+        }
+      }
+
+      if (favLines.length === 0 && recentLines.length === 0) return '';
+
+      let block = '\n\n[사용자 기준 DB — 동일 음식은 아래 기준값을 우선 적용해 분량 비례 계산]';
+      if (favLines.length > 0) {
+        block += '\n<즐겨찾기 고정 기준>\n' + favLines.join('\n');
+      }
+      if (recentLines.length > 0) {
+        block += '\n<최근 기록 참고 기준>\n' + recentLines.join('\n');
+      }
+      return block;
+    }
+
+    // 즐겨찾기와 이름·분량이 일치하면 저장된 수치로 고정
+    function applyFavoriteLock(item) {
+      const targetName = cleanMatchText(item.name);
+      const targetAmount = cleanMatchText(item.amount);
+      const targetAmountNoApprox = stripApproxParen(item.amount);
+      const targetHasWeight = hasExactWeightUnit(item.amount);
+
+      const matched = favorites.find(f => {
+        if (cleanMatchText(f.name) !== targetName) return false;
+        if (cleanMatchText(f.amount) === targetAmount) return true;
+        return !targetHasWeight && stripApproxParen(f.amount) === targetAmountNoApprox;
+      });
+
+      if (matched) {
+        return { item: normalizeFoodItem({ ...matched, id: undefined }), locked: true };
+      }
+      return { item, locked: false };
     }
 
     function normalizeSettings(raw) {
@@ -1210,7 +1300,9 @@
 규칙:
 1. 복합 식사(예: "현미밥 반공기, 고등어구이 1토막, 시금치나물")는 반드시 각각의 음식 항목 배열로 분리하세요.
 2. carbs는 반드시 식이섬유를 포함한 총 탄수화물(g)이며, fiber는 0 이상 carbs 이하의 식이섬유(g)로 소수점 첫째 자리까지 추정하세요.
-3. glycemicLoad는 반드시 "낮음", "보통", "높음" 중 하나만 사용하세요.`;
+3. glycemicLoad는 반드시 "낮음", "보통", "높음" 중 하나만 사용하세요.
+4. 열량 계산 공식 통일: kcal = round(순탄수 × 4 + 식이섬유 × 2 + 단백질 × 4 + 지방 × 9), 순탄수 = max(0, carbs - fiber). 식이섬유까지 포함해 총탄수화물 전체에 4를 곱하지 마세요.
+5. 중량(g/ml)을 명시하지 않고 장/개/알/공기/토막 등으로 입력한 경우 amount에 추정 중량을 "(약 Xg)" 형식으로 병기하고 보수적인 표준 평균 중량을 일관 적용하세요: 생깻잎 1장 = 약 1.5g (10장 = 약 15g), 상추 1장 = 약 8g, 삶은/반숙 달걀 1개 = 약 50g, 밥 1공기 = 약 210g, 반공기 = 약 105g, 방울토마토 1개 = 약 15g, 아몬드 1알 = 약 1.2g. 사용자가 g/ml를 직접 명시한 경우에는 해당 중량을 그대로 사용하세요.` + buildReferenceDbText();
 
         const parts = [{ text: textInput ? `먹은 음식: ${textInput}` : '첨부된 사진 속 음식을 분석해 각각의 영양성분(식이섬유 포함)과 혈당 부담도를 계산해 주세요.' }];
         if (attachedImageBase64) {
@@ -1221,6 +1313,7 @@
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: 'user', parts }],
           generationConfig: {
+            temperature: 0,
             responseMimeType: 'application/json',
             responseSchema: {
               type: 'OBJECT',
@@ -1263,13 +1356,26 @@
         if (items.length === 0) throw new Error('인식된 음식 항목이 없습니다.');
 
         const dayLog = ensureDateLog(currentDateStr);
-        items.forEach(item => dayLog[currentMeal].push(normalizeFoodItem({ ...item, id: undefined })));
+        let lockedCount = 0;
+        items.forEach(rawItem => {
+          const normalized = normalizeFoodItem({ ...rawItem, id: undefined });
+          const { item: finalItem, locked } = applyFavoriteLock(normalized);
+          if (locked) {
+            lockedCount += 1;
+          } else {
+            finalItem.kcal = calcStandardKcal(finalItem.carbs, finalItem.protein, finalItem.fat, finalItem.fiber);
+          }
+          dayLog[currentMeal].push(finalItem);
+        });
 
         saveToStorage(STORAGE_KEYS.LOGS, dietLogs);
         document.getElementById('foodInput').value = '';
         clearImage();
         renderAll();
-        showToast(`${items.length}개 음식이 ${MEAL_GUIDES[currentMeal].label}에 추가되었습니다.`);
+        showToast(lockedCount > 0
+          ? `${items.length}개 음식이 ${MEAL_GUIDES[currentMeal].label}에 추가되었습니다. (즐겨찾기 고정 ${lockedCount}건)`
+          : `${items.length}개 음식이 ${MEAL_GUIDES[currentMeal].label}에 추가되었습니다.`
+        );
       } catch (err) {
         document.getElementById('errorBannerMsg').textContent = err.message || '네트워크 또는 API 연결을 확인해 주세요.';
         errorBanner.classList.remove('hidden');
@@ -1810,8 +1916,21 @@
     // =========================================================================
     function updateModalNetCarbsPreview() {
       const c = Number(document.getElementById('editCarbs').value) || 0;
+      const p = Number(document.getElementById('editProtein').value) || 0;
+      const fa = Number(document.getElementById('editFat').value) || 0;
       const f = Number(document.getElementById('editFiber').value) || 0;
       document.getElementById('editNetCarbsPreview').textContent = `${calcNetCarbs(c, f)}g`;
+      const stdEl = document.getElementById('editStdKcalPreview');
+      if (stdEl) stdEl.textContent = `${calcStandardKcal(c, p, fa, f)} kcal`;
+    }
+
+    function applyStdKcalToEditForm() {
+      const c = Number(document.getElementById('editCarbs').value) || 0;
+      const p = Number(document.getElementById('editProtein').value) || 0;
+      const fa = Number(document.getElementById('editFat').value) || 0;
+      const f = Number(document.getElementById('editFiber').value) || 0;
+      document.getElementById('editKcal').value = calcStandardKcal(c, p, fa, f);
+      showToast('공식 기준 열량이 적용되었습니다.');
     }
 
     function openEditModal(mealKey, itemId) {
@@ -2314,7 +2433,7 @@
     }
 
     function exportData() {
-      const payload = { exportedAt: new Date().toISOString(), settings, dietLogs, favorites };
+      const payload = { exportedAt: new Date().toISOString(), settings: { ...settings, apiKey: '' }, dietLogs, favorites };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2343,4 +2462,3 @@
   </script>
 </body>
 </html>
-```
