@@ -243,15 +243,30 @@
           </div>
 
           <!-- 선택된 끼니 권장 가이드 -->
-          <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl px-3.5 py-2.5 mb-3 flex items-center justify-between text-[11px] gap-2">
+          <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl px-3.5 py-2.5 mb-2.5 flex items-center justify-between text-[11px] gap-2">
             <span class="font-bold text-emerald-800 flex-shrink-0" id="mealGuideTitle">저녁 권장</span>
             <span class="text-emerald-700 font-semibold truncate" id="mealGuideValues">탄 50 · 단 42 · 지 18 · 식이 7g</span>
+          </div>
+
+          <!-- 제품명 웹 검색 모드 토글 -->
+          <div class="flex items-center justify-between gap-2 mb-2.5 px-1">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-slate-700 flex items-center gap-1">
+                <span>🔍 제품명 웹 검색</span>
+              </div>
+              <p class="text-[10px] text-slate-400 truncate">시판 제품 표기 기준 조회</p>
+            </div>
+            <div class="grid grid-cols-3 gap-0.5 bg-slate-100 p-0.5 rounded-xl flex-shrink-0">
+              <button type="button" onclick="setProductSearchMode('auto')" id="ps-mode-auto" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition">자동</button>
+              <button type="button" onclick="setProductSearchMode('always')" id="ps-mode-always" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition">항상</button>
+              <button type="button" onclick="setProductSearchMode('off')" id="ps-mode-off" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition">끔</button>
+            </div>
           </div>
 
           <!-- 자연어 입력 & 사진 첨부 -->
           <div class="space-y-2.5">
             <textarea id="foodInput" rows="2"
-              placeholder="예: 현미밥 반공기, 고등어구이 1토막, 시금치나물&#10;또는: 그릭요거트 100g, 블루베리, 아몬드 10알"
+              placeholder="예: 한트바커 페퍼 그릴 닭가슴살 1개, 깻잎 10장&#10;또는: 셀렉스 프로핏 초코 250ml, 삶은 달걀 2개"
               class="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition resize-none"></textarea>
 
             <!-- 사진 미리보기 -->
@@ -292,7 +307,7 @@
           <!-- 로딩 배너 -->
           <div id="loadingBanner" class="hidden mt-3 bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center gap-3">
             <div class="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin flex-shrink-0"></div>
-            <div class="text-xs text-emerald-800 font-medium">
+            <div id="loadingBannerText" class="text-xs text-emerald-800 font-medium">
               식약처 평균 DB 기준으로 탄·단·지·식이섬유와 혈당 부담도를 계산 중입니다...
             </div>
           </div>
@@ -395,6 +410,22 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
+          <div class="relative" id="editNameSuggestWrap">
+            <label class="block text-xs font-bold text-slate-600 mb-1">음식명</label>
+            <input type="text" id="editName" required autocomplete="off"
+              oninput="handleEditNameSuggest()"
+              onkeydown="handleSuggestKeydown(event, 'edit')"
+              placeholder="예: 현미밥" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            <!-- 수정/직접입력 모달 실시간 음식 미리보기 드롭다운 -->
+            <div id="editNameSuggestBox" class="hidden absolute left-0 right-[-100%] sm:right-0 top-full mt-1 z-30 bg-white rounded-2xl border border-emerald-200 shadow-lg max-h-56 overflow-y-auto"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">분량</label>
+            <input type="text" id="editAmount" required placeholder="예: 100g (반공기)" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">음식명</label>
             <input type="text" id="editName" required placeholder="예: 현미밥" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
@@ -403,6 +434,16 @@
             <label class="block text-xs font-bold text-slate-600 mb-1">분량</label>
             <input type="text" id="editAmount" required placeholder="예: 100g (반공기)" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
+        </div>
+
+        <!-- 출처 / 표기 열량 안내 박스 (검색·영양표·즐겨찾기 항목 수정 시 표시) -->
+        <div id="editSourceInfoBox" class="hidden rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-[11px] text-sky-900 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span id="editSourceBadgeText" class="font-bold"></span>
+            <a id="editSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden font-bold text-sky-700 hover:underline whitespace-nowrap">출처 보기 ↗</a>
+          </div>
+          <div id="editSourceLabelText" class="text-[10px] text-slate-600 truncate hidden"></div>
+          <div id="editExactLabelNote" class="hidden text-[10px] font-semibold text-sky-800">공식 표기 열량 유지 중 — 공식값으로 재계산하려면 아래 '열량에 적용'을 누르세요.</div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -526,6 +567,15 @@
 
         <div class="space-y-3 pt-3 border-t border-slate-100">
           <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Gemini AI 설정 (선택)</h4>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">제품명 웹 검색 기본 방식</label>
+            <select id="setProductSearchMode" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white">
+              <option value="auto">자동 감지 (브랜드·제품명 입력 시 검색, 권장)</option>
+              <option value="always">항상 검색 (텍스트 입력 시 매번 웹 검색)</option>
+              <option value="off">사용 안 함 (기존 AI 추정만 사용)</option>
+            </select>
+            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">시판 제품명 검색에는 Gemini Google Search Grounding을 사용하며 일반 호출과 무료 한도·과금 기준이 다를 수 있습니다. 검색이 실패하거나 한도가 초과되면 기존 AI 추정으로 자동 전환됩니다.</p>
+          </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">사용 모델</label>
             <select id="setModel" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white">
@@ -669,33 +719,210 @@
       fat: 73,
       fiber: 25,
       dinnerCarbsLimit: 50,
+      productSearchMode: 'auto',
       apiKey: '',
       model: 'gemini-3-flash-preview'
     };
+    function sanitizeHttpUrl(url) {
+      if (!url || typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return parsed.href;
+        }
+      } catch (e) {}
+      return '';
+    }
 
-    const MEAL_ORDER = ['breakfast', 'lunch', 'snack', 'dinner'];
+    function normalizeProductSearchMode(mode) {
+      return ['auto', 'always', 'off'].includes(mode) ? mode : 'auto';
+    }
 
-    // 일일 식이섬유 합계 25g 기준 끼니 가이드
-    const MEAL_GUIDES = {
-      breakfast: { label: '아침', emoji: '🌅', carbs: 55, protein: 35, fat: 20, fiber: 7, badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
-      lunch:     { label: '점심', emoji: '☀️', carbs: 80, protein: 40, fat: 23, fiber: 8, badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-      snack:     { label: '간식', emoji: '🍎', carbs: 15, protein: 18, fat: 12, fiber: 3, badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' },
-      dinner:    { label: '저녁', emoji: '🌙', carbs: 50, protein: 42, fat: 18, fiber: 7, badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
-    };
+    function getUrlDomainLabel(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch (e) {
+        return '';
+      }
+    }
 
-    const DEFAULT_FAVORITES = [
-      { id: 'fav-1', name: '삶은 달걀 2개', amount: '100g (2개)', kcal: 155, carbs: 1.1, protein: 12.6, fat: 10.6, fiber: 0, glycemicLoad: '낮음', tip: '혈당을 거의 올리지 않는 훌륭한 단백질원입니다.' },
-      { id: 'fav-2', name: '무가당 두유 1팩', amount: '190ml', kcal: 95, carbs: 4.0, protein: 9.0, fat: 5.0, fiber: 1.5, glycemicLoad: '낮음', tip: '당류가 없어 오후 간식으로 혈당 관리에 좋습니다.' }
-    ];
+    function renderProductSearchModeUI() {
+      const mode = normalizeProductSearchMode(settings.productSearchMode);
+      ['auto', 'always', 'off'].forEach(m => {
+        const btn = document.getElementById(`ps-mode-${m}`);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold transition bg-white text-sky-700 shadow-sm'
+          : 'px-2.5 py-1 rounded-lg text-[10px] font-semibold transition text-slate-500 hover:text-slate-800';
+      });
+    }
 
-    // 사용자가 브라우저 콘솔(F12)에 실행할 정확한 소문자 명령어
-    const CONSOLE_EXTRACT_SNIPPET = `console.log(JSON.stringify({\n  settings: { ...JSON.parse(localStorage.getItem('blood_sugar_diet_settings_v1') || '{}'), apiKey: '' },\n  dietLogs: JSON.parse(localStorage.getItem('blood_sugar_diet_logs_v1') || '{}'),\n  favorites: JSON.parse(localStorage.getItem('blood_sugar_diet_favs_v1') || '[]')\n}, null, 2));`;
+    function setProductSearchMode(mode) {
+      settings.productSearchMode = normalizeProductSearchMode(mode);
+      saveToStorage(STORAGE_KEYS.SETTINGS, settings);
+      renderProductSearchModeUI();
+      const labelMap = {
+        auto: '제품명 웹 검색: 자동 감지',
+        always: '제품명 웹 검색: 항상 검색',
+        off: '제품명 웹 검색: 끔 (AI 추정만)'
+      };
+      showToast(labelMap[settings.productSearchMode]);
+    }
 
-    // =========================================================================
-    // 2. 정규화 · 유틸리티 · 스토리지
-    // =========================================================================
-    function round1(val) {
-      return Math.round((Number(val) || 0) * 10) / 10;
+    // 시판 브랜드/제품명 입력 여부 휴리스틱 (자동 모드용)
+    function shouldUseProductSearch(text, hasImage) {
+      const mode = normalizeProductSearchMode(settings.productSearchMode);
+      if (mode === 'off') return false;
+      const trimmed = String(text || '').trim();
+      if (!trimmed) return false; // 이미지 단독 업로드는 영양표 사진 직접 판독
+      if (mode === 'always') return true;
+
+      const lower = trimmed.toLowerCase();
+      const brandKeywords = [
+        '한트바커', '하림', '동원', 'cj', '비비고', '오뚜기', '농심', '삼양', '풀무원', '대상',
+        '청정원', '매일', '서울우유', '남양', '빙그레', '롯데', '해태', '크라운', '오리온',
+        '코카콜라', '펩시', '스타벅스', '셀렉스', '하이뮨', '뉴케어', '닥터유', '랩노쉬',
+        '마이프로틴', '신타', '마이노멀', '라라스윗', '랭킹닭컴', '맛있닭', '아임닭', '바르닭',
+        '허닭', '곰곰', '노브랜드', '피코크', '커클랜드', '코스트코', '베지밀', '덴마크',
+        '파스퇴르', '카스', '하이트제로', '클라우드', '이마트24', 'gs25', 'cu', '세븐일레븐',
+        '자연드림', '잇메이트', '더단백', '테이크핏', '오트사이드', '아몬드브리즈', '초코에몽',
+        '포카리스웨트', '토레타', '제로슈거', '무설탕', '프롬잇', '어메이징오트'
+      ];
+      if (brandKeywords.some(b => lower.includes(b))) return true;
+
+      // 쉼표·줄바꿈으로 나눈 개별 항목이 일반 식재료가 아니고 포장/제품 단서를 가진 경우
+      const tokens = trimmed.split(/[,\n]+/).map(t => t.trim()).filter(Boolean);
+      const genericBareWords = /^(현미밥|백미밥|잡곡밥|흑미밥|밥|우유|두유|무가당두유|달걀|계란|삶은달걀|반숙란|구운계란|깻잎|생깻잎|상추|시금치|시금치나물|브로콜리|고등어|고등어구이|연어|닭가슴살|사과|바나나|방울토마토|토마토|아몬드|호두|고구마|감자|김치|두부|오이|당근|양배추|양파|버섯)$/;
+      const skuCueRegex = /(ml|mL|캔|팩|스틱|포|병|봉|프로틴|쉐이크|셰이크|제로|라이트|스테비아|페퍼|그릴|훈제|스모크|크리스피|저당|무당|당제로|탄산|드링크|음료|단백질바|그래놀라|콘푸로스트|시리얼|컵밥|삼각김밥|도시락|샌드위치|핫바)/i;
+
+      return tokens.some(tok => {
+        const core = tok
+          .replace(/\d+(\.\d+)?\s*(g|kg|ml|l|장|개|알|공기|반공기|토막|컵|스푼|큰술|작은술|줄|조각|인분)?/gi, '')
+          .replace(/[\s()]/g, '');
+        if (!core || genericBareWords.test(core)) return false;
+        return skuCueRegex.test(tok);
+      });
+    }
+
+    function renderSourceBadgeHtml(item, opts = {}) {
+      const st = item && item.sourceType ? item.sourceType : '';
+      if (!st) return '';
+      if (st === 'search') {
+        const url = sanitizeHttpUrl(item.sourceUrl);
+        const label = escapeHtml(item.sourceLabel || '웹 검색 출처');
+        const linkHtml = url
+          ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${label}" class="text-[10px] font-bold text-sky-700 hover:underline ml-0.5">출처 ↗</a>`
+          : '';
+        return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200 inline-flex items-center gap-0.5">🔍 검색 확인${linkHtml}</span>`;
+      }
+      if (st === 'label') {
+        return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-indigo-50 text-indigo-700 border-indigo-200">🏷️ 영양표 판독</span>`;
+      }
+      if (st === 'favorite') {
+        return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-700 border-amber-200">⭐ 기준 고정</span>`;
+      }
+      if (st === 'estimated') {
+        return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-slate-100 text-slate-500 border-slate-200">추정치</span>`;
+      }
+      if (st === 'manual' && !opts.hideManual) {
+        return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-slate-50 text-slate-500 border-slate-200">직접입력</span>`;
+      }
+      return '';
+    }
+
+    function extractGroundingSources(stepResult) {
+      const chunks = stepResult?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+      const seen = new Set();
+      const sources = [];
+      for (const chunk of chunks) {
+        const uri = sanitizeHttpUrl(chunk?.web?.uri);
+        if (!uri || seen.has(uri)) continue;
+        seen.add(uri);
+        const titleRaw = String(chunk?.web?.title || getUrlDomainLabel(uri) || '웹 출처').trim();
+        sources.push({
+          index: sources.length,
+          title: titleRaw.slice(0, 60),
+          url: uri,
+          domain: getUrlDomainLabel(uri)
+        });
+        if (sources.length >= 12) break;
+      }
+      return sources;
+    }
+
+    // 즐겨찾기와 이름·분량이 일치하면 저장된 수치로 고정
+    function applyFavoriteLock(item) {
+      const targetName = cleanMatchText(item.name);
+      const targetAmount = cleanMatchText(item.amount);
+      const targetAmountNoApprox = stripApproxParen(item.amount);
+      const targetHasWeight = hasExactWeightUnit(item.amount);
+
+      const matched = favorites.find(f => {
+        if (cleanMatchText(f.name) !== targetName) return false;
+        if (cleanMatchText(f.amount) === targetAmount) return true;
+        return !targetHasWeight && stripApproxParen(f.amount) === targetAmountNoApprox;
+      });
+
+      if (matched) {
+        return {
+          item: normalizeFoodItem({
+            ...matched,
+            id: undefined,
+            sourceType: 'favorite',
+            sourceLabel: '즐겨찾기 고정값',
+            sourceUrl: matched.sourceUrl || '',
+            exactLabel: Boolean(matched.exactLabel)
+          }),
+          locked: true
+        };
+      }
+      return { item, locked: false };
+    }
+
+    function normalizeSettings(raw) {
+      const src = raw && typeof raw === 'object' ? raw : {};
+      return {
+        kcal: Math.max(500, Number(src.kcal) || DEFAULT_SETTINGS.kcal),
+        carbs: Math.max(20, Number(src.carbs) || DEFAULT_SETTINGS.carbs),
+        protein: Math.max(20, Number(src.protein) || DEFAULT_SETTINGS.protein),
+        fat: Math.max(10, Number(src.fat) || DEFAULT_SETTINGS.fat),
+        fiber: Math.max(1, Number(src.fiber) || DEFAULT_SETTINGS.fiber),
+        dinnerCarbsLimit: Math.max(10, Number(src.dinnerCarbsLimit) || DEFAULT_SETTINGS.dinnerCarbsLimit),
+        productSearchMode: normalizeProductSearchMode(src.productSearchMode),
+        apiKey: typeof src.apiKey === 'string' ? src.apiKey.trim() : '',
+        model: src.model || DEFAULT_SETTINGS.model
+      };
+    }
+
+    function normalizeFoodItem(item) {
+      const src = item && typeof item === 'object' ? item : {};
+      const carbs = round1(Math.max(0, Number(src.carbs) || 0));
+      const fiberRaw = Number(src.fiber) || 0;
+      const fiber = round1(Math.max(0, Math.min(fiberRaw, carbs)));
+      const allowedSourceTypes = ['search', 'label', 'favorite', 'estimated', 'manual'];
+      const sourceType = allowedSourceTypes.includes(src.sourceType) ? src.sourceType : '';
+      const sourceLabel = typeof src.sourceLabel === 'string' ? src.sourceLabel.trim().slice(0, 60) : '';
+      const sourceUrl = sanitizeHttpUrl(src.sourceUrl);
+      const exactLabel = Boolean(src.exactLabel);
+
+      const normalized = {
+        id: src.id ? String(src.id) : ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        name: String(src.name || '이름 없음').trim(),
+        amount: String(src.amount || '1회분').trim(),
+        kcal: Math.round(Math.max(0, Number(src.kcal) || 0)),
+        carbs,
+        protein: round1(Math.max(0, Number(src.protein) || 0)),
+        fat: round1(Math.max(0, Number(src.fat) || 0)),
+        fiber,
+        glycemicLoad: ['낮음', '보통', '높음'].includes(src.glycemicLoad) ? src.glycemicLoad : '보통',
+        tip: typeof src.tip === 'string' ? src.tip.trim() : ''
+      };
+      if (sourceType) normalized.sourceType = sourceType;
+      if (sourceLabel) normalized.sourceLabel = sourceLabel;
+      if (sourceUrl) normalized.sourceUrl = sourceUrl;
+      if (src.exactLabel !== undefined) normalized.exactLabel = exactLabel;
+      return normalized;
     }
 
     function calcNetCarbs(carbs, fiber) {
@@ -888,7 +1115,7 @@
     let attachedImageMime = 'image/jpeg';
     let lastParsedBackup = null;
     let pasteDebounceTimer = null;
-
+    let editingItemMeta = null;
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
@@ -1282,7 +1509,12 @@
       const btn = document.getElementById('analyzeBtn');
       const btnText = document.getElementById('analyzeBtnText');
       const loadingBanner = document.getElementById('loadingBanner');
+      const loadingText = document.getElementById('loadingBannerText');
       const errorBanner = document.getElementById('errorBanner');
+
+      const setLoadingMsg = (msg) => {
+        if (loadingText) loadingText.textContent = msg;
+      };
 
       btn.disabled = true;
       btn.classList.add('opacity-70');
@@ -1290,28 +1522,148 @@
       loadingBanner.classList.remove('hidden');
       errorBanner.classList.add('hidden');
 
+      const weightRulesText = `중량(g/ml)을 명시하지 않고 장/개/알/공기/토막 등으로 입력한 경우 amount에 추정 중량을 "(약 Xg)" 형식으로 병기하고 보수적인 표준 평균 중량을 일관 적용하세요: 생깻잎 1장 = 약 1.5g (10장 = 약 15g), 상추 1장 = 약 8g, 삶은/반숙 달걀 1개 = 약 50g, 밥 1공기 = 약 210g, 반공기 = 약 105g, 방울토마토 1개 = 약 15g, 아몬드 1알 = 약 1.2g. 사용자가 g/ml를 직접 명시한 경우에는 해당 중량을 그대로 사용하세요.`;
+
       try {
         const apiKey = settings.apiKey ? settings.apiKey.trim() : "";
         const modelName = settings.model || 'gemini-3-flash-preview';
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
-        const systemPrompt = `당신은 대한민국 식약처 식품영양성분 데이터베이스와 임상영양학에 정통한 한국형 혈당·식단 영양 분석가입니다.
+        const useSearch = shouldUseProductSearch(textInput, Boolean(attachedImageBase64));
+        let groundedSources = [];
+        let step1SearchText = '';
+        let searchFallbackReason = '';
+
+        // 1단계: Google Search Grounding 웹 검색 (시판 제품명일 때)
+        if (useSearch) {
+          setLoadingMsg('제품명 공식 영양성분표를 웹에서 검색 중입니다...');
+          try {
+            const searchSystemPrompt = `당신은 대한민국 시판 식품·편의점·단백질 제품 영양정보 검색 도우미입니다.
+사용자가 입력한 음식 중 브랜드·시판 제품명이 포함된 항목은 Google 검색을 통해 제조사 공식몰, 식품영양성분 DB, 편의점 또는 주요 유통처(쿠팡, 마켓컬리 등)의 실제 영양성분표를 찾으세요.
+각 제품 항목마다 정확한 제품명, 1회 제공량/총 내용량(예: 1개(100g)), 표기 열량(kcal), 총 탄수화물(g), 단백질(g), 지방(g), 식이섬유(g, 미기재 시 '미기재(0g)'), 당류(참고 팁용)를 보고하세요.
+일반 식재료(예: 깻잎 10장, 삶은 달걀 2개, 현미밥 반공기 등)는 웹 검색하지 말고 "일반 식재료(웹 검색 제외)"로 표시하세요.`;
+
+            const step1Parts = [{ text: `분석 대상 음식: ${textInput}` }];
+            if (attachedImageBase64) {
+              step1Parts.push({ inlineData: { mimeType: attachedImageMime, data: attachedImageBase64 } });
+            }
+
+            const step1Payload = {
+              systemInstruction: { parts: [{ text: searchSystemPrompt }] },
+              contents: [{ role: 'user', parts: step1Parts }],
+              tools: [{ google_search: {} }],
+              generationConfig: { temperature: 0 }
+            };
+
+            const step1Res = await fetchWithRetry(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(step1Payload)
+            }, 1);
+
+            step1SearchText = step1Res?.candidates?.[0]?.content?.parts
+              ?.map(p => p.text || '')
+              .join('\n')
+              .trim() || '';
+            groundedSources = extractGroundingSources(step1Res);
+
+            if (!step1SearchText) {
+              searchFallbackReason = 'empty_search_response';
+              setLoadingMsg('웹 검색에 실패해 AI 평균 추정으로 자동 전환 중입니다...');
+            } else {
+              setLoadingMsg('검색된 영양성분과 기준 DB를 반영해 정리 중입니다...');
+            }
+          } catch (searchErr) {
+            searchFallbackReason = searchErr?.message || 'search_failed';
+            step1SearchText = '';
+            groundedSources = [];
+            setLoadingMsg('웹 검색에 실패해 AI 평균 추정으로 자동 전환 중입니다...');
+          }
+        } else {
+          setLoadingMsg('식약처 평균 DB 기준으로 탄·단·지·식이섬유와 혈당 부담도를 계산 중입니다...');
+        }
+
+        // 2단계: 구조화 JSON 변환 (검색 성공 시 검색결과 + 번호 부여된 출처 목록 반영, 미사용/실패 시 직접 추정)
+        let systemPrompt = '';
+        let userParts = [];
+        let responseItemProps = {};
+        let requiredFields = [];
+
+        if (step1SearchText && !searchFallbackReason) {
+          const sourceListText = groundedSources.length > 0
+            ? groundedSources.map(s => `[${s.index}] ${s.title} — ${s.domain}`).join('\n')
+            : '(웹 검색 출처 없음)';
+
+          systemPrompt = `당신은 대한민국 식약처 식품영양성분 데이터베이스와 임상영양학에 정통한 한국형 혈당·식단 영양 분석가입니다.
+아래 [웹 검색 결과]와 [출처 목록]을 바탕으로 사용자가 입력한 음식을 개별 항목 JSON 배열로 변환하세요.
+규칙:
+1. 복합 식사는 반드시 각각의 음식 항목 배열로 분리하세요.
+2. carbs는 식이섬유를 포함한 총 탄수화물(g), fiber는 0 이상 carbs 이하의 식이섬유(g)로 소수점 첫째 자리까지 기록하세요.
+3. glycemicLoad는 반드시 "낮음", "보통", "높음" 중 하나만 사용하세요.
+4. [웹 검색 결과]에서 실제 제품 영양성분표가 확인된 항목만 sourceType: "search", exactLabel: true로 두고, 확인된 표기 열량(kcal)을 그대로 유지하세요. sourceIndex에는 근거가 된 [출처 목록]의 정수 번호(0~${Math.max(groundedSources.length - 1, 0)})를 넣고, 출처가 없으면 -1을 넣으세요.
+5. 사진 속 영양정보 표(영양성분표)를 직접 읽어낸 항목은 sourceType: "label", exactLabel: true, sourceIndex: -1로 두고 표기 열량을 그대로 유지하세요.
+6. 일반 식재료이거나 웹 검색으로 공식 수치를 못 찾은 항목은 sourceType: "estimated", exactLabel: false, sourceIndex: -1로 두고 아래 공식으로 열량을 계산하세요: kcal = round(순탄수 × 4 + 식이섬유 × 2 + 단백질 × 4 + 지방 × 9), 순탄수 = max(0, carbs - fiber).
+7. ${weightRulesText}` + buildReferenceDbText();
+
+          userParts.push({
+            text: `[사용자 입력]\n${textInput}\n\n[웹 검색 결과]\n${step1SearchText}\n\n[출처 목록]\n${sourceListText}`
+          });
+          if (attachedImageBase64) {
+            userParts.push({ inlineData: { mimeType: attachedImageMime, data: attachedImageBase64 } });
+          }
+
+          responseItemProps = {
+            name: { type: 'STRING' },
+            amount: { type: 'STRING' },
+            kcal: { type: 'NUMBER' },
+            carbs: { type: 'NUMBER' },
+            protein: { type: 'NUMBER' },
+            fat: { type: 'NUMBER' },
+            fiber: { type: 'NUMBER' },
+            glycemicLoad: { type: 'STRING' },
+            tip: { type: 'STRING' },
+            sourceType: { type: 'STRING' },
+            sourceIndex: { type: 'INTEGER' },
+            exactLabel: { type: 'BOOLEAN' }
+          };
+          requiredFields = ['name', 'amount', 'kcal', 'carbs', 'protein', 'fat', 'fiber', 'glycemicLoad', 'tip', 'sourceType', 'sourceIndex', 'exactLabel'];
+        } else {
+          systemPrompt = `당신은 대한민국 식약처 식품영양성분 데이터베이스와 임상영양학에 정통한 한국형 혈당·식단 영양 분석가입니다.
 사용자가 입력한 음식 텍스트 또는 음식 사진을 분석해 개별 음식 항목으로 분리하고, 대한민국 일반 평균 1회 섭취 분량 기준으로 현실적인 열량(kcal), 총 탄수화물(carbs, 식이섬유 포함), 단백질(protein), 지방(fat), 식이섬유(fiber, 0 <= fiber <= carbs), 혈당 부담도(glycemicLoad: "낮음"/"보통"/"높음"), 그리고 공복혈당/식후혈당 및 식이섬유 관점의 짧은 한국어 한 줄 팁(tip)을 JSON으로 반환하세요.
 규칙:
 1. 복합 식사(예: "현미밥 반공기, 고등어구이 1토막, 시금치나물")는 반드시 각각의 음식 항목 배열로 분리하세요.
 2. carbs는 반드시 식이섬유를 포함한 총 탄수화물(g)이며, fiber는 0 이상 carbs 이하의 식이섬유(g)로 소수점 첫째 자리까지 추정하세요.
 3. glycemicLoad는 반드시 "낮음", "보통", "높음" 중 하나만 사용하세요.
-4. 열량 계산 공식 통일: kcal = round(순탄수 × 4 + 식이섬유 × 2 + 단백질 × 4 + 지방 × 9), 순탄수 = max(0, carbs - fiber). 식이섬유까지 포함해 총탄수화물 전체에 4를 곱하지 마세요.
-5. 중량(g/ml)을 명시하지 않고 장/개/알/공기/토막 등으로 입력한 경우 amount에 추정 중량을 "(약 Xg)" 형식으로 병기하고 보수적인 표준 평균 중량을 일관 적용하세요: 생깻잎 1장 = 약 1.5g (10장 = 약 15g), 상추 1장 = 약 8g, 삶은/반숙 달걀 1개 = 약 50g, 밥 1공기 = 약 210g, 반공기 = 약 105g, 방울토마토 1개 = 약 15g, 아몬드 1알 = 약 1.2g. 사용자가 g/ml를 직접 명시한 경우에는 해당 중량을 그대로 사용하세요.` + buildReferenceDbText();
+4. 첨부된 사진이 시판 제품의 영양정보 표(영양성분표)라면 표기된 수치를 그대로 읽고 sourceType: "label", exactLabel: true로 설정하며 표기 열량을 그대로 유지하세요.
+5. 영양정보 표가 아닌 일반 음식/텍스트 추정 항목은 sourceType: "estimated", exactLabel: false로 설정하고 다음 공식으로 열량을 계산하세요: kcal = round(순탄수 × 4 + 식이섬유 × 2 + 단백질 × 4 + 지방 × 9), 순탄수 = max(0, carbs - fiber).
+6. ${weightRulesText}` + buildReferenceDbText();
 
-        const parts = [{ text: textInput ? `먹은 음식: ${textInput}` : '첨부된 사진 속 음식을 분석해 각각의 영양성분(식이섬유 포함)과 혈당 부담도를 계산해 주세요.' }];
-        if (attachedImageBase64) {
-          parts.push({ inlineData: { mimeType: attachedImageMime, data: attachedImageBase64 } });
+          userParts.push({
+            text: textInput ? `먹은 음식: ${textInput}` : '첨부된 사진 속 음식을 분석해 각각의 영양성분(식이섬유 포함)과 혈당 부담도를 계산해 주세요.'
+          });
+          if (attachedImageBase64) {
+            userParts.push({ inlineData: { mimeType: attachedImageMime, data: attachedImageBase64 } });
+          }
+
+          responseItemProps = {
+            name: { type: 'STRING' },
+            amount: { type: 'STRING' },
+            kcal: { type: 'NUMBER' },
+            carbs: { type: 'NUMBER' },
+            protein: { type: 'NUMBER' },
+            fat: { type: 'NUMBER' },
+            fiber: { type: 'NUMBER' },
+            glycemicLoad: { type: 'STRING' },
+            tip: { type: 'STRING' },
+            sourceType: { type: 'STRING' },
+            exactLabel: { type: 'BOOLEAN' }
+          };
+          requiredFields = ['name', 'amount', 'kcal', 'carbs', 'protein', 'fat', 'fiber', 'glycemicLoad', 'tip', 'sourceType', 'exactLabel'];
         }
 
         const payload = {
           systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: 'user', parts }],
+          contents: [{ role: 'user', parts: userParts }],
           generationConfig: {
             temperature: 0,
             responseMimeType: 'application/json',
@@ -1322,18 +1674,8 @@
                   type: 'ARRAY',
                   items: {
                     type: 'OBJECT',
-                    properties: {
-                      name: { type: 'STRING' },
-                      amount: { type: 'STRING' },
-                      kcal: { type: 'NUMBER' },
-                      carbs: { type: 'NUMBER' },
-                      protein: { type: 'NUMBER' },
-                      fat: { type: 'NUMBER' },
-                      fiber: { type: 'NUMBER' },
-                      glycemicLoad: { type: 'STRING' },
-                      tip: { type: 'STRING' }
-                    },
-                    required: ['name', 'amount', 'kcal', 'carbs', 'protein', 'fat', 'fiber', 'glycemicLoad', 'tip']
+                    properties: responseItemProps,
+                    required: requiredFields
                   }
                 }
               },
@@ -1357,13 +1699,48 @@
 
         const dayLog = ensureDateLog(currentDateStr);
         let lockedCount = 0;
+        let searchConfirmedCount = 0;
+        let labelCount = 0;
+        let estimatedCount = 0;
+
         items.forEach(rawItem => {
-          const normalized = normalizeFoodItem({ ...rawItem, id: undefined });
+          let st = ['search', 'label', 'estimated'].includes(rawItem.sourceType) ? rawItem.sourceType : 'estimated';
+          let exact = Boolean(rawItem.exactLabel);
+          let sourceUrl = '';
+          let sourceLabel = '';
+
+          if (st === 'search') {
+            const idx = Number.isInteger(rawItem.sourceIndex) ? rawItem.sourceIndex : -1;
+            if (groundedSources.length > 0 && idx >= 0 && idx < groundedSources.length) {
+              sourceUrl = groundedSources[idx].url;
+              sourceLabel = groundedSources[idx].title;
+            } else if (groundedSources.length === 0) {
+              // 실제 검색 출처가 0건이면 검색 확인으로 과장 표기하지 않음
+              st = 'estimated';
+              exact = false;
+            }
+          }
+
+          const normalized = normalizeFoodItem({
+            ...rawItem,
+            id: undefined,
+            sourceType: st,
+            sourceLabel,
+            sourceUrl,
+            exactLabel: exact
+          });
+
           const { item: finalItem, locked } = applyFavoriteLock(normalized);
           if (locked) {
             lockedCount += 1;
           } else {
-            finalItem.kcal = calcStandardKcal(finalItem.carbs, finalItem.protein, finalItem.fat, finalItem.fiber);
+            const preserveExactKcal = (finalItem.sourceType === 'search' || finalItem.sourceType === 'label') && finalItem.exactLabel === true;
+            if (!preserveExactKcal) {
+              finalItem.kcal = calcStandardKcal(finalItem.carbs, finalItem.protein, finalItem.fat, finalItem.fiber);
+            }
+            if (finalItem.sourceType === 'search') searchConfirmedCount += 1;
+            else if (finalItem.sourceType === 'label') labelCount += 1;
+            else estimatedCount += 1;
           }
           dayLog[currentMeal].push(finalItem);
         });
@@ -1372,10 +1749,20 @@
         document.getElementById('foodInput').value = '';
         clearImage();
         renderAll();
-        showToast(lockedCount > 0
-          ? `${items.length}개 음식이 ${MEAL_GUIDES[currentMeal].label}에 추가되었습니다. (즐겨찾기 고정 ${lockedCount}건)`
-          : `${items.length}개 음식이 ${MEAL_GUIDES[currentMeal].label}에 추가되었습니다.`
-        );
+
+        if (searchFallbackReason) {
+          showToast('웹 검색 연결 실패로 AI 추정치로 추가되었습니다 (영양표 사진 촬영 권장)');
+        } else {
+          const partsMsg = [];
+          if (searchConfirmedCount > 0) partsMsg.push(`검색 확인 ${searchConfirmedCount}건`);
+          if (labelCount > 0) partsMsg.push(`영양표 ${labelCount}건`);
+          if (lockedCount > 0) partsMsg.push(`고정 ${lockedCount}건`);
+          if (estimatedCount > 0) partsMsg.push(`추정 ${estimatedCount}건`);
+          showToast(partsMsg.length > 0
+            ? `${items.length}개 추가됨 (${partsMsg.join(' · ')})`
+            : `${items.length}개 음식이 ${MEAL_GUIDES[currentMeal].label}에 추가되었습니다.`
+          );
+        }
       } catch (err) {
         document.getElementById('errorBannerMsg').textContent = err.message || '네트워크 또는 API 연결을 확인해 주세요.';
         errorBanner.classList.remove('hidden');
@@ -1513,6 +1900,7 @@
       const g = MEAL_GUIDES[currentMeal];
       document.getElementById('mealGuideTitle').textContent = `${g.emoji} ${g.label} 권장`;
       document.getElementById('mealGuideValues').textContent = `탄 ${g.carbs} · 단 ${g.protein} · 지 ${g.fat} · 식이 ${g.fiber}g`;
+      renderProductSearchModeUI();
     }
 
     function renderFoodList() {
@@ -1596,6 +1984,7 @@
                         <span class="text-sm font-bold text-slate-900">${escapeHtml(item.name)}</span>
                         <span class="text-[11px] font-medium text-slate-400">${escapeHtml(item.amount)}</span>
                         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${glClass}">혈당 ${escapeHtml(item.glycemicLoad)}</span>
+                        ${renderSourceBadgeHtml(item)}
                       </div>
                       <div class="mt-1 flex items-center gap-2 text-[11px] font-semibold text-slate-600 flex-wrap">
                         <span class="text-slate-900 font-bold">${item.kcal} kcal</span>
@@ -1930,7 +2319,56 @@
       const fa = Number(document.getElementById('editFat').value) || 0;
       const f = Number(document.getElementById('editFiber').value) || 0;
       document.getElementById('editKcal').value = calcStandardKcal(c, p, fa, f);
+      if (editingItemMeta) {
+        editingItemMeta.exactLabel = false;
+        renderEditSourceInfoBox(editingItemMeta);
+      }
       showToast('공식 기준 열량이 적용되었습니다.');
+    }
+
+    function renderEditSourceInfoBox(meta) {
+      const box = document.getElementById('editSourceInfoBox');
+      const badgeEl = document.getElementById('editSourceBadgeText');
+      const linkEl = document.getElementById('editSourceLink');
+      const labelEl = document.getElementById('editSourceLabelText');
+      const noteEl = document.getElementById('editExactLabelNote');
+      if (!box) return;
+
+      const showBox = meta && (meta.sourceUrl || ['search', 'label', 'favorite'].includes(meta.sourceType));
+      if (!showBox) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const typeLabelMap = {
+        search: '🔍 웹 검색 확인 제품',
+        label: '🏷️ 영양정보 표 판독',
+        favorite: '⭐ 즐겨찾기 기준 고정'
+      };
+      badgeEl.textContent = typeLabelMap[meta.sourceType] || '출처 정보';
+
+      const safeUrl = sanitizeHttpUrl(meta.sourceUrl);
+      if (safeUrl) {
+        linkEl.href = safeUrl;
+        linkEl.classList.remove('hidden');
+      } else {
+        linkEl.classList.add('hidden');
+      }
+
+      if (meta.sourceLabel) {
+        labelEl.textContent = meta.sourceLabel;
+        labelEl.classList.remove('hidden');
+      } else {
+        labelEl.classList.add('hidden');
+      }
+
+      if (meta.exactLabel) {
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+
+      box.classList.remove('hidden');
     }
 
     function openEditModal(mealKey, itemId) {
@@ -1944,6 +2382,12 @@
         const dayLog = ensureDateLog(currentDateStr);
         const item = dayLog[targetMeal].find(i => i.id === itemId);
         if (!item) return;
+        editingItemMeta = {
+          sourceType: item.sourceType || '',
+          sourceLabel: item.sourceLabel || '',
+          sourceUrl: item.sourceUrl || '',
+          exactLabel: Boolean(item.exactLabel)
+        };
         document.getElementById('editModalTitle').textContent = '음식 영양 정보 수정';
         document.getElementById('editItemId').value = item.id;
         document.getElementById('editName').value = item.name;
@@ -1957,6 +2401,7 @@
         document.getElementById('editTip').value = item.tip || '';
         deleteBtn.classList.remove('hidden');
       } else {
+        editingItemMeta = { sourceType: 'manual', sourceLabel: '', sourceUrl: '', exactLabel: false };
         document.getElementById('editModalTitle').textContent = `${MEAL_GUIDES[targetMeal].label} 직접 입력`;
         document.getElementById('editItemId').value = '';
         document.getElementById('editForm').reset();
@@ -1966,6 +2411,7 @@
         document.getElementById('editGlycemic').value = '보통';
         deleteBtn.classList.add('hidden');
       }
+      renderEditSourceInfoBox(editingItemMeta);
       updateModalNetCarbsPreview();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1991,7 +2437,11 @@
         fat: document.getElementById('editFat').value,
         fiber: document.getElementById('editFiber').value,
         glycemicLoad: document.getElementById('editGlycemic').value,
-        tip: document.getElementById('editTip').value.trim()
+        tip: document.getElementById('editTip').value.trim(),
+        sourceType: id ? (editingItemMeta?.sourceType || '') : 'manual',
+        sourceLabel: id ? (editingItemMeta?.sourceLabel || '') : '',
+        sourceUrl: id ? (editingItemMeta?.sourceUrl || '') : '',
+        exactLabel: id ? Boolean(editingItemMeta?.exactLabel) : false
       });
 
       const dayLog = ensureDateLog(currentDateStr);
@@ -2101,6 +2551,7 @@
       document.getElementById('setFat').value = settings.fat;
       document.getElementById('setFiber').value = settings.fiber;
       document.getElementById('setDinnerCarbs').value = settings.dinnerCarbsLimit;
+      document.getElementById('setProductSearchMode').value = normalizeProductSearchMode(settings.productSearchMode);
       document.getElementById('setApiKey').value = settings.apiKey || '';
       document.getElementById('setModel').value = settings.model || 'gemini-3-flash-preview';
       const m = document.getElementById('settingsModal');
@@ -2120,6 +2571,7 @@
         fat: document.getElementById('setFat').value,
         fiber: document.getElementById('setFiber').value,
         dinnerCarbsLimit: document.getElementById('setDinnerCarbs').value,
+        productSearchMode: document.getElementById('setProductSearchMode').value,
         apiKey: document.getElementById('setApiKey').value,
         model: document.getElementById('setModel').value
       });
