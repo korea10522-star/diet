@@ -21,7 +21,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Pretendard Variable"', 'Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            sans: ['"Pretendard Variable"', 'Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
           },
           colors: {
             brand: {
@@ -29,7 +29,7 @@
               100: '#d1fae5',
               500: '#10b981',
               600: '#059669',
-              700: '#047857',
+              700: '#047857'
             }
           }
         }
@@ -124,15 +124,27 @@
     <!-- 메인 콘텐츠 -->
     <main class="flex-1 px-4 pt-4 space-y-4">
 
+      <!-- 초기화 오류 배너 -->
+      <div id="initErrorBanner" class="hidden bg-rose-50 border border-rose-300 text-rose-800 rounded-2xl px-4 py-3 text-xs space-y-1.5">
+        <div class="font-extrabold flex items-center gap-1.5">
+          <span>⚠️</span>
+          <span>앱 초기화 중 오류가 발생했습니다</span>
+        </div>
+        <p id="initErrorMsg" class="leading-relaxed text-[11px]"></p>
+      </div>
+
       <!-- 기존 기록 로드 오류 보호 경고 배너 -->
-      <div id="loadErrorBanner" class="hidden bg-rose-50 border border-rose-300 text-rose-800 rounded-2xl px-4 py-3 text-xs space-y-1.5">
+      <div id="loadErrorBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl px-4 py-3 text-xs space-y-2">
         <div class="font-extrabold flex items-center gap-1.5">
           <span>🛡️</span>
           <span>기존 식단 데이터 보호 모드 활성화</span>
         </div>
         <p class="leading-relaxed text-[11px]">
-          저장된 기록을 불러오는 중 형식 오류가 감지되었습니다. 기존 데이터를 보호하기 위해 자동 덮어쓰기가 차단되었습니다. 백업 모달에서 JSON 복원을 진행하거나 기존 백업을 확인해 주세요.
+          저장된 기록(<code>blood_sugar_diet_logs_v1</code>)을 파싱하는 중 오류가 감지되어 자동 덮어쓰기를 차단했습니다. 아래 버튼으로 백업 창을 열어 원본 데이터를 확인·복구해 주세요.
         </p>
+        <button type="button" onclick="openBackupModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold transition">
+          📋 저장소 상태 확인 및 복구
+        </button>
       </div>
 
       <!-- ================= [뷰 1] 일간 기록 뷰 ================= -->
@@ -262,7 +274,7 @@
           <!-- 자연어 입력 & 사진 첨부 -->
           <div class="space-y-2.5">
             <textarea id="foodInput" rows="2"
-              placeholder="예: 현미밥 반공기, 고등어구이 1토막, 시금치나물&#10;또는: 그릭요거트 100g, 블루베리, 아몬드 10알"
+              placeholder="예: 현미밥 반공기, 고등어구이 1토막, 시금치나물&#10;또는: 포장지 영양성분표 사진 첨부 후 '절반 먹음'"
               class="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition resize-none"></textarea>
 
             <!-- 사진 미리보기 -->
@@ -304,7 +316,7 @@
           <div id="loadingBanner" class="hidden mt-3 bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center gap-3">
             <div class="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin flex-shrink-0"></div>
             <div class="text-xs text-emerald-800 font-medium">
-              식약처 평균 DB 및 사용자 기준표로 탄·단·지·식이섬유와 혈당 부담도를 계산 중입니다...
+              재료 분해·중량 환산 및 사용자 기준 DB로 영양성분을 계산 중입니다...
             </div>
           </div>
 
@@ -385,7 +397,10 @@
   <div id="editModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="editModalTitle" class="text-base font-bold text-slate-900">음식 영양 정보 수정</h3>
+        <div class="flex items-center gap-2">
+          <h3 id="editModalTitle" class="text-base font-bold text-slate-900">음식 영양 정보 수정</h3>
+          <span id="editNutritionLabelBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">🏷️ 영양표 판독</span>
+        </div>
         <button type="button" onclick="closeEditModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -467,18 +482,18 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">혈당/영양 한 줄 팁 (선택)</label>
-          <input type="text" id="editTip" placeholder="예: 식이섬유가 풍부해 혈당 상승이 완만합니다." class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
-        </div>
-
-        <!-- AI 계산 근거 요약 (읽기 전용) -->
+        <!-- AI 계산 근거 박스 (있을 때만 표시) -->
         <div id="editCalcNoteBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-600 space-y-1">
           <div class="font-bold text-slate-700 flex items-center gap-1">
             <span>🧮</span>
             <span>AI 계산 근거</span>
           </div>
           <p id="editCalcNoteText" class="leading-relaxed text-slate-600 break-words"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">혈당/영양 한 줄 팁 (선택)</label>
+          <input type="text" id="editTip" placeholder="예: 식이섬유가 풍부해 혈당 상승이 완만합니다." class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
         </div>
 
         <div class="pt-2 flex gap-2">
@@ -495,7 +510,7 @@
       <div class="flex items-center justify-between mb-3">
         <div>
           <h3 class="text-base font-bold text-slate-900">⭐ 즐겨찾기 음식</h3>
-          <p class="text-xs text-slate-400">터치하면 API 호출 없이 현재 선택된 끼니에 바로 추가됩니다.</p>
+          <p class="text-xs text-slate-400">터치 또는 분량 조절로 API 호출 없이 바로 추가됩니다.</p>
         </div>
         <button type="button" onclick="closeFavoritesModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -604,6 +619,19 @@
         </button>
       </div>
 
+      <!-- 최상단: 현재 브라우저 저장소 상태 요약 박스 -->
+      <div id="storageStatusBox" class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-emerald-900">💾 현재 브라우저 저장소 상태</span>
+          <button type="button" onclick="copyRawStorageJson()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-[11px] font-bold transition">
+            원본 JSON 즉시 복사
+          </button>
+        </div>
+        <div id="storageStatusSummary" class="text-[11px] text-slate-700 leading-relaxed">
+          저장소 상태를 확인 중입니다...
+        </div>
+      </div>
+
       <!-- 영역 A: 붙여넣기 자동 인식 & 복원 -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
@@ -611,7 +639,7 @@
           <button type="button" onclick="clearBackupInput()" class="text-[11px] font-bold text-slate-400 hover:text-slate-600 transition">전체 지우기</button>
         </div>
         <textarea id="backupPasteInput" rows="6" oninput="debouncedAnalyzePaste()"
-          placeholder='여기에 console.log(...) 실행 결과 JSON 또는 JSON 백업 파일 내용을 붙여넣으세요.&#10;예: { "settings": {...}, "dietLogs": { "2026-12-26": {...} }, "favorites": [...] }'
+          placeholder='여기에 console.log(...) 실행 결과 JSON 또는 JSON 백업 파일 내용을 붙여넣으세요.&#10;예: { "settings": {...}, "dietLogs": { "2026-12-27": {...} }, "favorites": [...] }'
           class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[11px] font-mono text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="analyzePasteInput()" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
@@ -682,7 +710,7 @@
 
   <script>
     // =========================================================================
-    // (1) 상수 선언 (기존 localStorage 키 100% 호환 유지)
+    // (1) 상수 선언 (기존 localStorage v1 키 100% 유지)
     // =========================================================================
     const STORAGE_KEYS = {
       LOGS: 'blood_sugar_diet_logs_v1',
@@ -715,12 +743,21 @@
       { id: 'fav-2', name: '무가당 두유 1팩', amount: '190ml', kcal: 95, carbs: 4.0, protein: 9.0, fat: 5.0, fiber: 1.5, glycemicLoad: '낮음', tip: '당류가 없어 오후 간식으로 혈당 관리에 좋습니다.' }
     ];
 
-    const CONSOLE_EXTRACT_SNIPPET = `console.log(JSON.stringify({\n  settings: { ...JSON.parse(localStorage.getItem('blood_sugar_diet_settings_v1') || '{}'), apiKey: '' },\n  dietLogs: JSON.parse(localStorage.getItem('blood_sugar_diet_logs_v1') || '{}'),\n  favorites: JSON.parse(localStorage.getItem('blood_sugar_diet_favs_v1') || '[]')\n}, null, 2));`;
+    const CONSOLE_EXTRACT_SNIPPET = 'console.log(JSON.stringify({\n  settings: { ...JSON.parse(localStorage.getItem(\'blood_sugar_diet_settings_v1\') || \'{}\'), apiKey: \'\' },\n  dietLogs: JSON.parse(localStorage.getItem(\'blood_sugar_diet_logs_v1\') || \'{}\'),\n  favorites: JSON.parse(localStorage.getItem(\'blood_sugar_diet_favs_v1\') || \'[]\')\n}, null, 2));';
 
     // =========================================================================
     // (2) 단일 var 블록 전역 상태 변수 선언 (TDZ 완전 방지)
     // =========================================================================
-    var settings = { ...DEFAULT_SETTINGS };
+    var settings = {
+      kcal: DEFAULT_SETTINGS.kcal,
+      carbs: DEFAULT_SETTINGS.carbs,
+      protein: DEFAULT_SETTINGS.protein,
+      fat: DEFAULT_SETTINGS.fat,
+      fiber: DEFAULT_SETTINGS.fiber,
+      dinnerCarbsLimit: DEFAULT_SETTINGS.dinnerCarbsLimit,
+      apiKey: DEFAULT_SETTINGS.apiKey,
+      model: DEFAULT_SETTINGS.model
+    };
     var dietLogs = {};
     var favorites = [];
     var currentView = 'daily';
@@ -736,12 +773,88 @@
     var lastParsedBackup = null;
     var pasteDebounceTimer = null;
     var logsLoadError = false;
-    var activeFavScaleIdx = null;
-    var activeFavScaleRatio = 1;
+    var activePortionFavIdx = null;
+    var activePortionRatio = 1;
 
     // =========================================================================
-    // (3) 유틸리티 · 계산 · 데이터 정규화 함수
-// ... existing code ... -->
+    // (3) 유틸리티 · 계산 · 날짜 · 데이터 정규화 함수
+    // =========================================================================
+    function round1(val) {
+      return Math.round((Number(val) || 0) * 10) / 10;
+    }
+
+    function calcNetCarbs(carbs, fiber) {
+      return round1(Math.max(0, (Number(carbs) || 0) - (Number(fiber) || 0)));
+    }
+
+    function calcStandardKcal(carbs, protein, fat, fiber) {
+      var c = Math.max(0, Number(carbs) || 0);
+      var p = Math.max(0, Number(protein) || 0);
+      var fa = Math.max(0, Number(fat) || 0);
+      var fib = Math.max(0, Math.min(Number(fiber) || 0, c));
+      var netC = Math.max(0, c - fib);
+      return Math.round(netC * 4 + fib * 2 + p * 4 + fa * 9);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+
+    function getLocalDateString(date) {
+      var y = date.getFullYear();
+      var m = String(date.getMonth() + 1).padStart(2, '0');
+      var d = String(date.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + d;
+    }
+
+    function parseLocalDate(dateStr) {
+      var parts = String(dateStr || '').split('-').map(Number);
+      return new Date(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1);
+    }
+
+    function shiftMonth(dateStr, offsetMonths) {
+      var parts = String(dateStr || '').split('-').map(Number);
+      var y = parts[0], m = parts[1], d = parts[2];
+      var targetFirst = new Date(y, m - 1 + offsetMonths, 1);
+      var lastDay = new Date(targetFirst.getFullYear(), targetFirst.getMonth() + 1, 0).getDate();
+      return getLocalDateString(new Date(targetFirst.getFullYear(), targetFirst.getMonth(), Math.min(d, lastDay)));
+    }
+
+    function getWeekRange(dateStr) {
+      var dt = parseLocalDate(dateStr);
+      var day = dt.getDay();
+      var diffToMon = day === 0 ? -6 : 1 - day;
+      var start = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + diffToMon);
+      var dates = [];
+      for (var i = 0; i < 7; i++) {
+        dates.push(getLocalDateString(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)));
+      }
+      return { start: dates[0], end: dates[6], dates: dates };
+    }
+
+    function getMonthRange(dateStr) {
+      var parts = String(dateStr || '').split('-').map(Number);
+      var y = parts[0], m = parts[1];
+      var daysInMonth = new Date(y, m, 0).getDate();
+      var dates = [];
+      for (var i = 1; i <= daysInMonth; i++) {
+        dates.push(getLocalDateString(new Date(y, m - 1, i)));
+      }
+      var firstDow = new Date(y, m - 1, 1).getDay();
+      var leadingBlanks = firstDow === 0 ? 6 : firstDow - 1;
+      return { year: y, month: m, daysInMonth: daysInMonth, leadingBlanks: leadingBlanks, dates: dates };
+    }
+
+    function getDefaultMealByTime() {
+      var hour = new Date().getHours();
+      if (hour >= 5 && hour < 11) return 'breakfast';
+      if (hour >= 11 && hour < 15) return 'lunch';
+      if (hour >= 15 && hour < 17) return 'snack';
+      return 'dinner';
+    }
+
     function normalizeSettings(raw) {
       var src = raw && typeof raw === 'object' ? raw : {};
       var allowedModels = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-pro'];
@@ -782,14 +895,30 @@
       var out = {};
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
       Object.keys(raw).forEach(function(dateKey) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
-        var day = raw[dateKey];
-        if (!day || typeof day !== 'object') return;
-        out[dateKey] = { breakfast: [], lunch: [], snack: [], dinner: [] };
-        MEAL_ORDER.forEach(function(mealKey) {
-          var list = Array.isArray(day[mealKey]) ? day[mealKey] : [];
-          out[dateKey][mealKey] = list.filter(Boolean).map(normalizeFoodItem);
-        });
+        try {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+          var day = raw[dateKey];
+          if (!day || typeof day !== 'object') return;
+          out[dateKey] = { breakfast: [], lunch: [], snack: [], dinner: [] };
+          MEAL_ORDER.forEach(function(mealKey) {
+            try {
+              var list = Array.isArray(day[mealKey]) ? day[mealKey] : [];
+              list.forEach(function(it) {
+                try {
+                  if (it && typeof it === 'object') {
+                    out[dateKey][mealKey].push(normalizeFoodItem(it));
+                  }
+                } catch (itemErr) {
+                  console.warn('[항목 정규화 건너뜀]', dateKey, mealKey, itemErr);
+                }
+              });
+            } catch (mealErr) {
+              console.warn('[끼니 정규화 건너뜀]', dateKey, mealKey, mealErr);
+            }
+          });
+        } catch (dateErr) {
+          console.warn('[날짜 정규화 건너뜀]', dateKey, dateErr);
+        }
       });
       return out;
     }
@@ -799,7 +928,7 @@
         var raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
         return normalizeSettings(raw ? JSON.parse(raw) : DEFAULT_SETTINGS);
       } catch (e) {
-        return { ...DEFAULT_SETTINGS };
+        return normalizeSettings(DEFAULT_SETTINGS);
       }
     }
 
@@ -808,10 +937,11 @@
       try {
         var raw = localStorage.getItem(STORAGE_KEYS.LOGS);
         if (!raw) return {};
-        return normalizeDietLogs(JSON.parse(raw));
+        var parsed = JSON.parse(raw);
+        return normalizeDietLogs(parsed);
       } catch (e) {
         logsLoadError = true;
-        console.error('[식단 기록 로드 오류 - 기존 데이터 보호 모드]', e);
+        console.error('[식단 기록 JSON 파싱 오류 - 데이터 보호 모드]', e);
         return {};
       }
     }
@@ -821,7 +951,14 @@
         var raw = localStorage.getItem(STORAGE_KEYS.FAVORITES);
         if (!raw) return DEFAULT_FAVORITES.map(normalizeFoodItem);
         var parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed.map(normalizeFoodItem) : DEFAULT_FAVORITES.map(normalizeFoodItem);
+        if (!Array.isArray(parsed)) return DEFAULT_FAVORITES.map(normalizeFoodItem);
+        var out = [];
+        parsed.forEach(function(f) {
+          try {
+            if (f && typeof f === 'object') out.push(normalizeFoodItem(f));
+          } catch (fe) {}
+        });
+        return out;
       } catch (e) {
         return DEFAULT_FAVORITES.map(normalizeFoodItem);
       }
@@ -829,7 +966,7 @@
 
     function saveToStorage(key, data) {
       if (key === STORAGE_KEYS.LOGS && logsLoadError) {
-        showToast('로드 오류 상태이므로 기존 식단 데이터를 보호하기 위해 저장을 건너뛰었습니다.');
+        showToast('로드 오류 보호 모드 중이므로 기존 데이터 덮어쓰기를 차단했습니다.');
         return;
       }
       try {
@@ -924,7 +1061,6 @@
     function aggregateDates(dates) {
       var kcal = 0, carbs = 0, protein = 0, fat = 0, fiber = 0;
       var totalCount = 0, recordedDays = 0;
-      var proteinAchievedDays = 0, fiberAchievedDays = 0, dinnerExceededDays = 0;
       var mealTotals = {
         breakfast: { count: 0, kcal: 0, carbs: 0, protein: 0, fat: 0, fiber: 0 },
         lunch:     { count: 0, kcal: 0, carbs: 0, protein: 0, fat: 0, fiber: 0 },
@@ -940,12 +1076,7 @@
         fat += s.fat;
         fiber += s.fiber;
         totalCount += s.totalCount;
-        if (s.hasData) {
-          recordedDays += 1;
-          if (s.protein >= settings.protein) proteinAchievedDays += 1;
-          if (s.fiber >= settings.fiber) fiberAchievedDays += 1;
-          if (s.dinnerCarbs > settings.dinnerCarbsLimit) dinnerExceededDays += 1;
-        }
+        if (s.hasData) recordedDays += 1;
         MEAL_ORDER.forEach(function(k) {
           mealTotals[k].count += s.meals[k].count;
           mealTotals[k].kcal += s.meals[k].kcal;
@@ -984,9 +1115,6 @@
         avgProtein: recordedDays > 0 ? round1(protein / div) : 0,
         avgFat: recordedDays > 0 ? round1(fat / div) : 0,
         avgFiber: recordedDays > 0 ? round1(fiber / div) : 0,
-        proteinAchievedDays: proteinAchievedDays,
-        fiberAchievedDays: fiberAchievedDays,
-        dinnerExceededDays: dinnerExceededDays,
         mealTotals: mealTotals
       };
     }
@@ -1169,10 +1297,10 @@
     // =========================================================================
     function buildReferenceDbText() {
       var map = new Map();
-      // 즐겨찾기 우선 추가
-      favorites.forEach(function(f) {
+      // 즐겨찾기 최대 20개 우선 추가
+      favorites.slice(0, 20).forEach(function(f) {
         var key = String(f.name || '').replace(/\s+/g, '');
-        if (key && !map.has(key) && map.size < 30) {
+        if (key && !map.has(key)) {
           map.set(key, f);
         }
       });
@@ -1209,7 +1337,7 @@
         if (clean(f.amount) === clean(item.amount)) return true;
         return !hasGram(item.amount) && stripApprox(f.amount) === clean(item.amount);
       });
-      return matched ? normalizeFoodItem({ ...matched, id: undefined }) : item;
+      return matched ? normalizeFoodItem(Object.assign({}, matched, { id: undefined })) : item;
     }
 
     async function fetchWithRetry(url, options, maxRetries) {
@@ -1269,7 +1397,7 @@
           '2. 각 항목의 calcNote 필드를 가장 먼저 작성하여 100g당 기준치, 추정 중량 환산, 복합 음식의 재료별 분해 합산 근거를 짧게 한 줄로 적은 뒤 최종 수치를 도출하세요.\n' +
           '3. 첨부된 사진이 시판 제품의 뒷면 "영양성분표(영양정보 표)"인 경우 isNutritionLabel을 반드시 true로 설정하고, 표에 인쇄된 열량(kcal)·탄수화물·단백질·지방·식이섬유 수치를 그대로 읽으세요. 사용자가 "절반", "1/2" 등 섭취 비율을 함께 적었다면 그 비율만 비례 적용하세요. 일반 음식 사진이나 텍스트 입력이면 isNutritionLabel을 false로 설정하세요.\n' +
           '4. carbs는 반드시 식이섬유를 포함한 총 탄수화물(g)이며, fiber는 0 이상 carbs 이하의 식이섬유(g)로 소수점 첫째 자리까지 추정하세요.\n' +
-          '5. 일반 음식(isNutritionLabel: false)의 열량(kcal)은 항상 표준 공식 round((carbs - fiber)*4 + fiber*2 + protein*4 + fat*9)에 맞춰 일관되게 계산하고, 크기 편차가 있는 식재료는 amount에 추정 중량을 "약 Xg"로 병기하며 표준 중량 규칙을 따르세요 (예: 생깻잎 1장 = 약 1.5g, 달걀 1개 = 약 50g, 상추 1장 = 약 5g, 밥 1공기 = 약 210g).\n' +
+          '5. 일반 음식(isNutritionLabel: false)의 열량(kcal)은 항상 표준 공식 Math.round((carbs - fiber)*4 + fiber*2 + protein*4 + fat*9)에 맞춰 일관되게 계산하고, 크기 편차가 있는 식재료는 amount에 추정 중량을 "약 Xg"로 병기하며 표준 중량 규칙을 따르세요 (예: 생깻잎 1장 = 약 1.5g, 달걀 1개 = 약 50g, 상추 1장 = 약 5g, 밥 1공기 = 약 210g).\n' +
           '6. glycemicLoad는 반드시 "낮음", "보통", "높음" 중 하나만 사용하세요.' +
           refDbText;
 
@@ -1330,8 +1458,7 @@
 
         var dayLog = ensureDateLog(currentDateStr);
         items.forEach(function(item) {
-          var normalized = normalizeFoodItem({ ...item, id: undefined });
-          // 영양성분표 사진 판독 시 표기 열량 그대로 유지, 일반 음식은 표준 공식 적용
+          var normalized = normalizeFoodItem(Object.assign({}, item, { id: undefined }));
           if (!normalized.isNutritionLabel) {
             normalized.kcal = calcStandardKcal(normalized.carbs, normalized.protein, normalized.fat, normalized.fiber);
           }
@@ -1652,7 +1779,8 @@
         fiber: { label: '식이섬유', unit: 'g', goal: settings.fiber, color: 'bg-teal-500' }
       };
       var meta = metricMeta[weeklyChartMetric];
-      var maxVal = Math.max(meta.goal * 1.15, Math.max.apply(null, agg.days.map(function(d) { return d[weeklyChartMetric]; })), 1);
+      var dayVals = agg.days.map(function(d) { return d[weeklyChartMetric]; });
+      var maxVal = Math.max(meta.goal * 1.15, Math.max.apply(null, dayVals), 1);
       var goalLinePct = Math.min((meta.goal / maxVal) * 100, 96);
 
       var barRows = [
@@ -1884,6 +2012,7 @@
       var targetMeal = mealKey || currentMeal;
       var modal = document.getElementById('editModal');
       var deleteBtn = document.getElementById('deleteItemBtn');
+      var labelBadge = document.getElementById('editNutritionLabelBadge');
       document.getElementById('editOriginalMealKey').value = targetMeal;
       document.getElementById('editMealKey').value = targetMeal;
 
@@ -1904,6 +2033,7 @@
         document.getElementById('editTip').value = item.tip || '';
         document.getElementById('editIsNutritionLabel').value = item.isNutritionLabel ? 'true' : 'false';
         document.getElementById('editCalcNoteValue').value = item.calcNote || '';
+        labelBadge.classList.toggle('hidden', !item.isNutritionLabel);
         var calcBox = document.getElementById('editCalcNoteBox');
         if (item.calcNote) {
           document.getElementById('editCalcNoteText').textContent = item.calcNote;
@@ -1922,6 +2052,7 @@
         document.getElementById('editGlycemic').value = '보통';
         document.getElementById('editIsNutritionLabel').value = 'false';
         document.getElementById('editCalcNoteValue').value = '';
+        labelBadge.classList.add('hidden');
         document.getElementById('editCalcNoteBox').classList.add('hidden');
         deleteBtn.classList.add('hidden');
       }
@@ -1990,7 +2121,7 @@
     }
 
     // =========================================================================
-    // (12) 즐겨찾기 관리 및 분량(배수 / g·ml) 비례 추가 (#favoritesModal)
+    // (12) 즐겨찾기 관리 및 분량 조절 비례 추가 (#favoritesModal)
     // =========================================================================
     function parseBaseWeight(amountStr) {
       var m = String(amountStr || '').match(/(\d+(?:\.\d+)?)\s*(g|ml)/i);
@@ -2003,15 +2134,10 @@
     function scaleFoodItem(fav, ratio) {
       var r = Math.max(0.05, Number(ratio) || 1);
       var baseW = parseBaseWeight(fav.amount);
-      var scaledAmount = '';
-      if (baseW) {
-        var newW = round1(baseW.value * r);
-        scaledAmount = newW + baseW.unit + ' (' + round1(r) + '×)';
-      } else {
-        scaledAmount = fav.amount + ' × ' + round1(r);
-      }
-      return normalizeFoodItem({
-        ...fav,
+      var scaledAmount = baseW
+        ? (round1(baseW.value * r) + baseW.unit + ' (' + round1(r) + '×)')
+        : (fav.amount + ' × ' + round1(r));
+      return normalizeFoodItem(Object.assign({}, fav, {
         id: 'item-' + Date.now(),
         amount: scaledAmount,
         kcal: Math.round((Number(fav.kcal) || 0) * r),
@@ -2019,7 +2145,7 @@
         protein: round1((Number(fav.protein) || 0) * r),
         fat: round1((Number(fav.fat) || 0) * r),
         fiber: round1((Number(fav.fiber) || 0) * r)
-      });
+      }));
     }
 
     function toggleFavorite(mealKey, itemId) {
@@ -2031,7 +2157,7 @@
         favorites.splice(idx, 1);
         showToast('즐겨찾기에서 해제되었습니다.');
       } else {
-        favorites.unshift(normalizeFoodItem({ ...item, id: 'fav-' + Date.now() }));
+        favorites.unshift(normalizeFoodItem(Object.assign({}, item, { id: 'fav-' + Date.now() })));
         showToast('⭐ 즐겨찾기에 저장되었습니다.');
       }
       saveToStorage(STORAGE_KEYS.FAVORITES, favorites);
@@ -2039,8 +2165,8 @@
     }
 
     function openFavoritesModal() {
-      activeFavScaleIdx = null;
-      activeFavScaleRatio = 1;
+      activePortionFavIdx = null;
+      activePortionRatio = 1;
       renderFavoritesList();
       var m = document.getElementById('favoritesModal');
       m.classList.remove('hidden');
@@ -2048,47 +2174,47 @@
     }
 
     function closeFavoritesModal() {
-      activeFavScaleIdx = null;
+      activePortionFavIdx = null;
       var m = document.getElementById('favoritesModal');
       m.classList.add('hidden');
       m.classList.remove('flex');
     }
 
-    function toggleFavScale(idx) {
-      if (activeFavScaleIdx === idx) {
-        activeFavScaleIdx = null;
+    function toggleFavPortion(idx) {
+      if (activePortionFavIdx === idx) {
+        activePortionFavIdx = null;
       } else {
-        activeFavScaleIdx = idx;
-        activeFavScaleRatio = 1;
+        activePortionFavIdx = idx;
+        activePortionRatio = 1;
       }
       renderFavoritesList();
     }
 
-    function setFavScaleRatio(idx, ratio) {
-      activeFavScaleIdx = idx;
-      activeFavScaleRatio = Math.max(0.05, Number(ratio) || 1);
+    function setFavPortionRatio(idx, ratio) {
+      activePortionFavIdx = idx;
+      activePortionRatio = Math.max(0.05, Number(ratio) || 1);
       var ratioInput = document.getElementById('favRatioInput-' + idx);
-      if (ratioInput) ratioInput.value = round1(activeFavScaleRatio);
+      if (ratioInput) ratioInput.value = round1(activePortionRatio);
       var fav = favorites[idx];
       var baseW = fav ? parseBaseWeight(fav.amount) : null;
       var weightInput = document.getElementById('favWeightInput-' + idx);
       if (baseW && weightInput) {
-        weightInput.value = round1(baseW.value * activeFavScaleRatio);
+        weightInput.value = round1(baseW.value * activePortionRatio);
       }
-      updateFavScalePreview(idx);
+      updateFavPortionPreview(idx);
     }
 
     function onFavRatioInput(idx, val) {
       var r = parseFloat(val);
       if (!r || r <= 0) return;
-      activeFavScaleRatio = r;
+      activePortionRatio = r;
       var fav = favorites[idx];
       var baseW = fav ? parseBaseWeight(fav.amount) : null;
       var weightInput = document.getElementById('favWeightInput-' + idx);
       if (baseW && weightInput) {
         weightInput.value = round1(baseW.value * r);
       }
-      updateFavScalePreview(idx);
+      updateFavPortionPreview(idx);
     }
 
     function onFavWeightInput(idx, val) {
@@ -2096,17 +2222,17 @@
       var fav = favorites[idx];
       var baseW = fav ? parseBaseWeight(fav.amount) : null;
       if (!baseW || !w || w <= 0) return;
-      activeFavScaleRatio = w / baseW.value;
+      activePortionRatio = w / baseW.value;
       var ratioInput = document.getElementById('favRatioInput-' + idx);
-      if (ratioInput) ratioInput.value = Math.round(activeFavScaleRatio * 100) / 100;
-      updateFavScalePreview(idx);
+      if (ratioInput) ratioInput.value = Math.round(activePortionRatio * 100) / 100;
+      updateFavPortionPreview(idx);
     }
 
-    function updateFavScalePreview(idx) {
+    function updateFavPortionPreview(idx) {
       var fav = favorites[idx];
-      var box = document.getElementById('favScalePreview-' + idx);
+      var box = document.getElementById('favPortionPreview-' + idx);
       if (!fav || !box) return;
-      var scaled = scaleFoodItem(fav, activeFavScaleRatio);
+      var scaled = scaleFoodItem(fav, activePortionRatio);
       box.innerHTML =
         '<div class="font-bold text-slate-800">' + escapeHtml(scaled.amount) + ' · <span class="text-emerald-700">' + scaled.kcal + ' kcal</span></div>' +
         '<div class="text-[11px] text-slate-600 mt-0.5">탄 ' + scaled.carbs + 'g · 단 ' + scaled.protein + 'g · 지 ' + scaled.fat + 'g · <span class="text-teal-700 font-semibold">식이 ' + scaled.fiber + 'g</span></div>';
@@ -2115,7 +2241,7 @@
     function addScaledFavoriteToCurrentMeal(idx) {
       var fav = favorites[idx];
       if (!fav) return;
-      var scaled = scaleFoodItem(fav, activeFavScaleRatio);
+      var scaled = scaleFoodItem(fav, activePortionRatio);
       var dayLog = ensureDateLog(currentDateStr);
       dayLog[currentMeal].push(scaled);
       saveToStorage(STORAGE_KEYS.LOGS, dietLogs);
@@ -2132,31 +2258,31 @@
         return;
       }
       c.innerHTML = favorites.map(function(fav, idx) {
-        var isOpen = activeFavScaleIdx === idx;
+        var isOpen = activePortionFavIdx === idx;
         var baseW = parseBaseWeight(fav.amount);
-        var scaled = isOpen ? scaleFoodItem(fav, activeFavScaleRatio) : null;
+        var scaled = isOpen ? scaleFoodItem(fav, activePortionRatio) : null;
         var panelHtml = '';
         if (isOpen && scaled) {
           panelHtml =
             '<div class="mt-2.5 pt-2.5 border-t border-slate-200 space-y-2.5">' +
               '<div class="grid grid-cols-4 gap-1.5">' +
                 [0.5, 1, 1.5, 2].map(function(r) {
-                  return '<button type="button" onclick="setFavScaleRatio(' + idx + ', ' + r + ')" class="py-1.5 rounded-lg text-[11px] font-bold bg-white border border-slate-200 hover:border-emerald-400 hover:text-emerald-700 transition">' + r + '배</button>';
+                  return '<button type="button" onclick="setFavPortionRatio(' + idx + ', ' + r + ')" class="py-1.5 rounded-lg text-[11px] font-bold bg-white border border-slate-200 hover:border-emerald-400 hover:text-emerald-700 transition">' + r + '배</button>';
                 }).join('') +
               '</div>' +
               '<div class="grid ' + (baseW ? 'grid-cols-2' : 'grid-cols-1') + ' gap-2">' +
                 '<div>' +
-                  '<label class="block text-[10px] font-bold text-slate-500 mb-1">직접 배수 (예: 0.75)</label>' +
-                  '<input type="number" id="favRatioInput-' + idx + '" step="0.05" min="0.05" value="' + round1(activeFavScaleRatio) + '" oninput="onFavRatioInput(' + idx + ', this.value)" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />' +
+                  '<label class="block text-[10px] font-bold text-slate-500 mb-1">배수 직접 입력 (예: 0.75)</label>' +
+                  '<input type="number" id="favRatioInput-' + idx + '" step="0.05" min="0.05" value="' + round1(activePortionRatio) + '" oninput="onFavRatioInput(' + idx + ', this.value)" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />' +
                 '</div>' +
                 (baseW
                   ? '<div>' +
                       '<label class="block text-[10px] font-bold text-teal-700 mb-1">중량/부피 직접 입력 (' + baseW.unit + ')</label>' +
-                      '<input type="number" id="favWeightInput-' + idx + '" step="1" min="1" value="' + round1(baseW.value * activeFavScaleRatio) + '" oninput="onFavWeightInput(' + idx + ', this.value)" class="w-full rounded-xl border border-teal-200 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />' +
+                      '<input type="number" id="favWeightInput-' + idx + '" step="1" min="1" value="' + round1(baseW.value * activePortionRatio) + '" oninput="onFavWeightInput(' + idx + ', this.value)" class="w-full rounded-xl border border-teal-200 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />' +
                     '</div>'
                   : '') +
               '</div>' +
-              '<div id="favScalePreview-' + idx + '" class="bg-emerald-50/70 border border-emerald-100 rounded-xl px-3 py-2 text-xs">' +
+              '<div id="favPortionPreview-' + idx + '" class="bg-emerald-50/70 border border-emerald-100 rounded-xl px-3 py-2 text-xs">' +
                 '<div class="font-bold text-slate-800">' + escapeHtml(scaled.amount) + ' · <span class="text-emerald-700">' + scaled.kcal + ' kcal</span></div>' +
                 '<div class="text-[11px] text-slate-600 mt-0.5">탄 ' + scaled.carbs + 'g · 단 ' + scaled.protein + 'g · 지 ' + scaled.fat + 'g · <span class="text-teal-700 font-semibold">식이 ' + scaled.fiber + 'g</span></div>' +
               '</div>' +
@@ -2172,8 +2298,8 @@
                 '<div class="text-[11px] text-slate-500 mt-0.5">' + fav.kcal + ' kcal · 탄 ' + fav.carbs + ' · 단 ' + fav.protein + ' · 지 ' + fav.fat + ' · <span class="text-teal-700 font-semibold">식이 ' + (Number(fav.fiber) || 0) + 'g</span></div>' +
               '</div>' +
               '<div class="flex items-center gap-1 flex-shrink-0">' +
-                '<button type="button" onclick="toggleFavScale(' + idx + ')" class="px-2.5 py-1.5 rounded-xl ' + (isOpen ? 'bg-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100') + ' text-[11px] font-bold transition">분량 조절</button>' +
-                '<button type="button" onclick="addFavoriteToCurrentMeal(' + idx + ')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-white text-[11px] font-bold hover:bg-emerald-600 transition">+ 1×</button>' +
+                '<button type="button" onclick="toggleFavPortion(' + idx + ')" class="px-2.5 py-1.5 rounded-xl ' + (isOpen ? 'bg-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100') + ' text-[11px] font-bold transition">분량 조절</button>' +
+                '<button type="button" onclick="addFavoriteToCurrentMeal(' + idx + ')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-white text-[11px] font-bold hover:bg-emerald-600 transition">+ 추가</button>' +
                 '<button type="button" onclick="removeFavorite(' + idx + ')" class="p-1.5 text-slate-400 hover:text-rose-500 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>' +
               '</div>' +
             '</div>' +
@@ -2187,7 +2313,7 @@
       var fav = favorites[idx];
       if (!fav) return;
       var dayLog = ensureDateLog(currentDateStr);
-      dayLog[currentMeal].push(normalizeFoodItem({ ...fav, id: 'item-' + Date.now() }));
+      dayLog[currentMeal].push(normalizeFoodItem(Object.assign({}, fav, { id: 'item-' + Date.now() })));
       saveToStorage(STORAGE_KEYS.LOGS, dietLogs);
       closeFavoritesModal();
       currentView = 'daily';
@@ -2197,8 +2323,8 @@
 
     function removeFavorite(idx) {
       favorites.splice(idx, 1);
-      if (activeFavScaleIdx === idx) activeFavScaleIdx = null;
-      else if (activeFavScaleIdx !== null && activeFavScaleIdx > idx) activeFavScaleIdx -= 1;
+      if (activePortionFavIdx === idx) activePortionFavIdx = null;
+      else if (activePortionFavIdx !== null && activePortionFavIdx > idx) activePortionFavIdx -= 1;
       saveToStorage(STORAGE_KEYS.FAVORITES, favorites);
       renderFavoritesList();
       if (currentView === 'daily') renderFoodList();
@@ -2269,7 +2395,59 @@
     // =========================================================================
     // (14) JSON / 콘솔 출력 자동 인식 & 백업·복원 모달 (#backupModal)
     // =========================================================================
+    function renderStorageStatusBox() {
+      var summaryEl = document.getElementById('storageStatusSummary');
+      if (!summaryEl) return;
+      var dateKeys = Object.keys(dietLogs).sort();
+      var totalItems = 0;
+      dateKeys.forEach(function(dk) {
+        MEAL_ORDER.forEach(function(mk) {
+          totalItems += Array.isArray(dietLogs[dk][mk]) ? dietLogs[dk][mk].length : 0;
+        });
+      });
+      var rawLogsLen = 0;
+      try {
+        var rawStr = localStorage.getItem(STORAGE_KEYS.LOGS);
+        rawLogsLen = rawStr ? rawStr.length : 0;
+      } catch (e) {}
+
+      if (logsLoadError) {
+        summaryEl.innerHTML =
+          '<span class="text-rose-700 font-bold">⚠️ 원본 데이터 파싱 오류 상태</span> (원본 크기: ' + rawLogsLen.toLocaleString() + '자)<br>' +
+          '우측 <strong>원본 JSON 즉시 복사</strong> 버튼으로 안전하게 백업할 수 있습니다.';
+      } else {
+        summaryEl.innerHTML =
+          '저장된 날짜: <strong>' + dateKeys.length + '일</strong> · 총 항목: <strong>' + totalItems + '개</strong> · 즐겨찾기: <strong>' + favorites.length + '개</strong>' +
+          (dateKeys.length > 0 ? ('<br><span class="text-[10px] text-slate-500">기간: ' + dateKeys[0] + ' ~ ' + dateKeys[dateKeys.length - 1] + '</span>') : '');
+      }
+    }
+
+    function copyRawStorageJson() {
+      try {
+        var rawSettings = {};
+        try { rawSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}'); } catch (e) {}
+        rawSettings.apiKey = '';
+        var rawLogs = localStorage.getItem(STORAGE_KEYS.LOGS) || '{}';
+        var rawFavs = localStorage.getItem(STORAGE_KEYS.FAVORITES) || '[]';
+        var text = '';
+        try {
+          text = JSON.stringify({
+            exportedAt: new Date().toISOString(),
+            settings: rawSettings,
+            dietLogs: JSON.parse(rawLogs),
+            favorites: JSON.parse(rawFavs)
+          }, null, 2);
+        } catch (parseErr) {
+          text = rawLogs;
+        }
+        copyTextWithFallback(text, '브라우저 저장소 원본 JSON이 복사되었습니다.', '브라우저 저장소 원본 JSON (길게 눌러 복사)');
+      } catch (e) {
+        showToast('저장소 원본을 읽지 못했습니다.');
+      }
+    }
+
     function openBackupModal() {
+      renderStorageStatusBox();
       var m = document.getElementById('backupModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -2472,9 +2650,9 @@
       var keepApiKey = document.getElementById('keepApiKeyCheckbox').checked;
 
       if (lastParsedBackup.hasSettings) {
-        var incoming = { ...lastParsedBackup.normalizedSettings };
+        var incoming = Object.assign({}, lastParsedBackup.normalizedSettings);
         if (keepApiKey && !incoming.apiKey && settings.apiKey) incoming.apiKey = settings.apiKey;
-        settings = normalizeSettings(mode === 'overwrite' ? incoming : { ...settings, ...incoming });
+        settings = normalizeSettings(mode === 'overwrite' ? incoming : Object.assign({}, settings, incoming));
         saveToStorage(STORAGE_KEYS.SETTINGS, settings);
       }
 
@@ -2548,7 +2726,7 @@
     function copyCurrentDataJson() {
       var payload = {
         exportedAt: new Date().toISOString(),
-        settings: { ...settings, apiKey: '' },
+        settings: Object.assign({}, settings, { apiKey: '' }),
         dietLogs: dietLogs,
         favorites: favorites
       };
@@ -2562,7 +2740,7 @@
     function exportData() {
       var payload = {
         exportedAt: new Date().toISOString(),
-        settings: { ...settings, apiKey: '' },
+        settings: Object.assign({}, settings, { apiKey: '' }),
         dietLogs: dietLogs,
         favorites: favorites
       };
@@ -2603,7 +2781,13 @@
         renderAll();
       } catch (err) {
         console.error('[앱 초기화 오류]', err);
-        showToast('초기화 중 오류가 발생했습니다. 페이지를 새로고침해 주세요.');
+        var banner = document.getElementById('initErrorBanner');
+        var msgEl = document.getElementById('initErrorMsg');
+        if (banner && msgEl) {
+          msgEl.textContent = (err && err.message) ? err.message : '알 수 없는 초기화 오류가 발생했습니다.';
+          banner.classList.remove('hidden');
+        }
+        showToast('초기화 중 오류가 발생했습니다.');
       }
     }
 
