@@ -627,6 +627,7 @@
       protein: 135,
       fat: 73,
       fiber: 25,
+      netCarb: 0,
       apiKey: '',
       model: 'gemini-3.8-flash',
       giMode: 'hybrid',
@@ -634,6 +635,16 @@
       giMidMax: 25,
       mealTargets: DEFAULT_MEAL_TARGETS
     };
+
+    var METRIC_META = {
+      kcal:    { key: 'kcal',    label: '칼로리',   shortLabel: '칼', unit: 'kcal', type: 'max', decimals: 0, ruleLabel: '≤100%' },
+      netCarb: { key: 'netCarb', label: '순탄수',   shortLabel: '순', unit: 'g',    type: 'max', decimals: 1, ruleLabel: '≤100%' },
+      carb:    { key: 'carb',    label: '탄수',     shortLabel: '탄', unit: 'g',    type: 'max', decimals: 1, ruleLabel: '≤100%' },
+      protein: { key: 'protein', label: '단백질',   shortLabel: '단', unit: 'g',    type: 'min', decimals: 1, ruleLabel: '≥100%' },
+      fat:     { key: 'fat',     label: '지방',     shortLabel: '지', unit: 'g',    type: 'max', decimals: 1, ruleLabel: '≤100%' },
+      fiber:   { key: 'fiber',   label: '식이섬유', shortLabel: '식', unit: 'g',    type: 'min', decimals: 1, ruleLabel: '≥100%' }
+    };
+    var ALL_METRIC_KEYS = ['kcal', 'carb', 'netCarb', 'protein', 'fat', 'fiber'];
 
     var logs = {};
     var settings = {};
@@ -654,6 +665,9 @@
     var activePortionFavIdx = null;
     var activePortionRatio = 1;
     var toastTimer = null;
+    var monthlyViewMode = 'calendar';
+    var monthlyCalMetric = 'kcal';
+    var selectedMonthCalDate = '';
 
     // =========================================================================
     // (2) 숫자 · 문자열 · 날짜 기본 유틸리티
@@ -970,6 +984,7 @@
         protein: Math.max(20, Math.round(toNum(s.protein != null ? s.protein : s.dailyProtein, DEFAULT_SETTINGS.protein))),
         fat: Math.max(10, Math.round(toNum(s.fat != null ? s.fat : s.dailyFat, DEFAULT_SETTINGS.fat))),
         fiber: Math.max(1, Math.round(toNum(s.fiber != null ? s.fiber : s.dailyFiber, DEFAULT_SETTINGS.fiber))),
+        netCarb: Math.max(0, Math.round(toNum(s.netCarb != null ? s.netCarb : s.dailyNetCarb, 0))),
         apiKey: typeof s.apiKey === 'string' ? s.apiKey.trim() : '',
         model: model,
         giMode: giMode,
@@ -1255,37 +1270,55 @@
 
     function renderDailySummary() {
       var tot = getDayTotals(currentDateStr);
-      var pct = Math.min(1, tot.kcal / (settings.kcal || 2000));
+      var goals = getEffectiveGoals(settings);
+      var evalAll = evaluateDayAll(tot, goals);
+      var kcalEval = evalAll.results.kcal;
+      var carbEval = evalAll.results.carb;
+      var protEval = evalAll.results.protein;
+      var fatEval = evalAll.results.fat;
+      var fibEval = evalAll.results.fiber;
+      var hasLog = tot.count > 0;
+
+      var pct = Math.min(1, tot.kcal / (goals.kcal || 2000));
       var ring = document.getElementById('kcalRing');
       ring.style.strokeDashoffset = (314.16 * (1 - pct)).toFixed(2);
-      ring.style.stroke = tot.kcal > settings.kcal ? '#ef4444' : '#10b981';
+      ring.style.stroke = (!hasLog || kcalEval.achieved) ? '#10b981' : '#dc2626';
 
       document.getElementById('totalKcalText').textContent = tot.kcal.toLocaleString();
-      document.getElementById('goalKcalSubtext').textContent = '/ ' + settings.kcal.toLocaleString();
+      document.getElementById('goalKcalSubtext').textContent = '/ ' + goals.kcal.toLocaleString();
       document.getElementById('totalCarbText').textContent = tot.carb;
-      document.getElementById('goalCarbText').textContent = settings.carb;
-      document.getElementById('netCarbBadge').textContent = '순탄수 ' + tot.netCarb + 'g';
-      document.getElementById('carbBar').style.width = Math.min(100, (tot.carb / settings.carb) * 100) + '%';
+      document.getElementById('goalCarbText').textContent = goals.carb;
+      document.getElementById('netCarbBadge').textContent = '순탄수 ' + tot.netCarb + '/' + goals.netCarb + 'g';
+
+      var cBar = document.getElementById('carbBar');
+      cBar.style.width = Math.min(100, carbEval.pct) + '%';
+      cBar.className = 'h-full rounded-full bar-progress ' + ((!hasLog || carbEval.achieved) ? 'bg-amber-400' : 'bg-rose-500');
 
       document.getElementById('totalProteinText').textContent = tot.protein;
-      document.getElementById('goalProteinText').textContent = settings.protein;
-      document.getElementById('proteinBar').style.width = Math.min(100, (tot.protein / settings.protein) * 100) + '%';
+      document.getElementById('goalProteinText').textContent = goals.protein;
+      var pBar = document.getElementById('proteinBar');
+      pBar.style.width = Math.min(100, protEval.pct) + '%';
+      pBar.className = 'h-full rounded-full bar-progress ' + ((!hasLog || protEval.achieved) ? 'bg-emerald-500' : 'bg-rose-500');
 
       document.getElementById('totalFatText').textContent = tot.fat;
-      document.getElementById('goalFatText').textContent = settings.fat;
-      document.getElementById('fatBar').style.width = Math.min(100, (tot.fat / settings.fat) * 100) + '%';
+      document.getElementById('goalFatText').textContent = goals.fat;
+      var fBar = document.getElementById('fatBar');
+      fBar.style.width = Math.min(100, fatEval.pct) + '%';
+      fBar.className = 'h-full rounded-full bar-progress ' + ((!hasLog || fatEval.achieved) ? 'bg-sky-400' : 'bg-rose-500');
 
       document.getElementById('totalFiberText').textContent = tot.fiber;
-      document.getElementById('goalFiberText').textContent = settings.fiber;
-      document.getElementById('fiberBar').style.width = Math.min(100, (tot.fiber / settings.fiber) * 100) + '%';
+      document.getElementById('goalFiberText').textContent = goals.fiber;
+      var fbBar = document.getElementById('fiberBar');
+      fbBar.style.width = Math.min(100, fibEval.pct) + '%';
+      fbBar.className = 'h-full rounded-full bar-progress ' + ((!hasLog || fibEval.achieved) ? 'bg-teal-500' : 'bg-rose-500');
 
-      var remKcal = Math.round(settings.kcal - tot.kcal);
+      var remKcal = Math.round(goals.kcal - tot.kcal);
       var remEl = document.getElementById('remainKcalText');
       remEl.textContent = (remKcal >= 0 ? remKcal.toLocaleString() : '+' + Math.abs(remKcal).toLocaleString() + ' 초과') + ' kcal';
-      remEl.className = remKcal >= 0 ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold';
-      document.getElementById('remainProteinText').textContent = round1(Math.max(0, settings.protein - tot.protein)) + 'g';
-      document.getElementById('remainFiberText').textContent = round1(Math.max(0, settings.fiber - tot.fiber)) + 'g';
-      document.getElementById('summaryNetCarbText').textContent = tot.netCarb + 'g';
+      remEl.className = (!hasLog || remKcal >= 0) ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold';
+      document.getElementById('remainProteinText').textContent = round1(Math.max(0, goals.protein - tot.protein)) + 'g';
+      document.getElementById('remainFiberText').textContent = round1(Math.max(0, goals.fiber - tot.fiber)) + 'g';
+      document.getElementById('summaryNetCarbText').textContent = hasLog ? ('달성 ' + evalAll.passCount + '/6 · 순' + tot.netCarb + 'g') : ('순탄수 ' + tot.netCarb + 'g');
     }
 
     function renderMealTabs() {
@@ -1482,8 +1515,69 @@
     }
 
     // =========================================================================
-    // (6) 주간 / 월간 합계 및 평균
+    // (6) 단일 엄격 100% 달성 판정 엔진 & 주간 / 월간 합계
     // =========================================================================
+    function getEffectiveGoals(sObj) {
+      var s = sObj || settings || DEFAULT_SETTINGS;
+      var kcal = Math.max(1, Math.round(toNum(s.kcal, 2000)));
+      var carb = Math.max(1, round1(toNum(s.carb, 200)));
+      var protein = Math.max(1, round1(toNum(s.protein, 135)));
+      var fat = Math.max(1, round1(toNum(s.fat, 73)));
+      var fiber = Math.max(1, round1(toNum(s.fiber, 25)));
+      var customNet = toNum(s.netCarb, 0);
+      var netCarb = customNet > 0 ? round1(customNet) : round1(Math.max(0, carb - fiber));
+      return { kcal: kcal, carb: carb, protein: protein, fat: fat, fiber: fiber, netCarb: netCarb };
+    }
+
+    function evaluateAchievement(actual, target, type, decimals) {
+      var tgt = toNum(target, 0);
+      if (tgt <= 0) {
+        return { achieved: false, status: 'none', statusText: '-', pct: 0, pctText: '-', diff: 0, overOrShort: 0 };
+      }
+      var dec = typeof decimals === 'number' ? decimals : 1;
+      var scale = Math.pow(10, dec);
+      var act = Math.max(0, toNum(actual, 0));
+      var scaledAct = Math.round(act * scale);
+      var scaledTgt = Math.round(tgt * scale);
+      var rawPct = (act / tgt) * 100;
+      var roundedPct = Math.round(rawPct);
+
+      var achieved = (type === 'min') ? (scaledAct >= scaledTgt) : (scaledAct <= scaledTgt);
+      var status = achieved ? 'pass' : 'fail';
+      var statusText = achieved ? '달성' : (type === 'min' ? '미달' : '초과');
+
+      // 100% 경계선 오해 방지: 미달/초과인데 반올림이 100%가 되면 소수 1자리 표시 (예: 100.3%, 99.6%)
+      var pctText = (!achieved && roundedPct === 100) ? (rawPct.toFixed(1) + '%') : (roundedPct + '%');
+      var diff = (scaledAct - scaledTgt) / scale;
+      return {
+        achieved: achieved,
+        status: status,
+        statusText: statusText,
+        pct: rawPct,
+        pctText: pctText,
+        diff: diff,
+        overOrShort: Math.abs(diff)
+      };
+    }
+
+    function evaluateDayAll(dayTotals, goals) {
+      var g = goals || getEffectiveGoals(settings);
+      var results = {};
+      var passCount = 0;
+      ALL_METRIC_KEYS.forEach(function(k) {
+        var meta = METRIC_META[k];
+        var ev = evaluateAchievement(dayTotals[k], g[k], meta.type, meta.decimals);
+        results[k] = ev;
+        if (ev.achieved) passCount += 1;
+      });
+      return {
+        results: results,
+        passCount: passCount,
+        totalCount: ALL_METRIC_KEYS.length,
+        allPass: passCount === ALL_METRIC_KEYS.length
+      };
+    }
+
     function getWeekDates(dateStr) {
       var d = parseDateStr(dateStr);
       var diff = d.getDay() === 0 ? -6 : 1 - d.getDay();
@@ -1508,6 +1602,51 @@
       return arr;
     }
 
+    function setMonthlyViewMode(mode) {
+      monthlyViewMode = (mode === 'list') ? 'list' : 'calendar';
+      renderMonthlyView();
+    }
+
+    function setMonthlyCalMetric(metric) {
+      var allowed = ['kcal', 'netCarb', 'carb', 'protein', 'fiber', 'fat', 'all'];
+      monthlyCalMetric = allowed.indexOf(metric) !== -1 ? metric : 'kcal';
+      renderMonthlyView();
+    }
+
+    function selectMonthlyCalDate(ds) {
+      selectedMonthCalDate = ds;
+      renderMonthlyView();
+    }
+
+    function getDayGiCounts(dateStr) {
+      var list = getDayItems(dateStr);
+      var c = { low: 0, mid: 0, high: 0 };
+      list.forEach(function(it) {
+        if (it.giLevel === '높음') c.high += 1;
+        else if (it.giLevel === '보통') c.mid += 1;
+        else c.low += 1;
+      });
+      return c;
+    }
+
+    function formatCalMetricValue(t, metric) {
+      if (metric === 'netCarb') return round1(t.netCarb) + 'g';
+      if (metric === 'carb') return round1(t.carb) + 'g';
+      if (metric === 'protein') return round1(t.protein) + 'g';
+      if (metric === 'fiber') return round1(t.fiber) + 'g';
+      return Math.round(t.kcal).toLocaleString();
+    }
+
+    function getCalMetricGoal(metric) {
+      var g = getEffectiveGoals(settings);
+      if (metric === 'netCarb') return g.netCarb;
+      if (metric === 'carb') return g.carb;
+      if (metric === 'protein') return g.protein;
+      if (metric === 'fat') return g.fat;
+      if (metric === 'fiber') return g.fiber;
+      return g.kcal;
+    }
+
     function buildPeriodHtml(label, dates) {
       var sum = { kcal: 0, carb: 0, protein: 0, fat: 0, fiber: 0, netCarb: 0 };
       var activeDays = 0;
@@ -1528,12 +1667,12 @@
       var h = '<div class="app-card p-4 space-y-3">';
       h += '  <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold text-slate-900">' + label + ' 합계</h3><span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">기록 ' + activeDays + '일</span></div>';
       h += '  <div class="grid grid-cols-3 gap-2 text-center">';
-      h += '    <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-[10px] text-slate-500 font-semibold">총 열량</div><div class="text-sm font-extrabold text-slate-900">' + Math.round(sum.kcal).toLocaleString() + '</div></div>';
-      h += '    <div class="bg-amber-50/70 rounded-2xl p-2.5"><div class="text-[10px] text-amber-700 font-semibold">총 탄수</div><div class="text-sm font-extrabold text-amber-800">' + round1(sum.carb) + 'g</div></div>';
-      h += '    <div class="bg-emerald-50/70 rounded-2xl p-2.5"><div class="text-[10px] text-emerald-700 font-semibold">총 단백질</div><div class="text-sm font-extrabold text-emerald-800">' + round1(sum.protein) + 'g</div></div>';
-      h += '    <div class="bg-sky-50/70 rounded-2xl p-2.5"><div class="text-[10px] text-sky-700 font-semibold">총 지방</div><div class="text-sm font-extrabold text-sky-800">' + round1(sum.fat) + 'g</div></div>';
-      h += '    <div class="bg-teal-50/70 rounded-2xl p-2.5"><div class="text-[10px] text-teal-700 font-semibold">총 식이섬유</div><div class="text-sm font-extrabold text-teal-800">' + round1(sum.fiber) + 'g</div></div>';
-      h += '    <div class="bg-slate-100 rounded-2xl p-2.5"><div class="text-[10px] text-slate-600 font-semibold">총 순탄수</div><div class="text-sm font-extrabold text-slate-800">' + round1(sum.netCarb) + 'g</div></div>';
+      h += '    <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-[10px] text-slate-500 font-semibold">총 열량</div><div class="text-sm font-extrabold text-slate-900 tabular-nums">' + Math.round(sum.kcal).toLocaleString() + '</div></div>';
+      h += '    <div class="bg-amber-50/70 rounded-2xl p-2.5"><div class="text-[10px] text-amber-700 font-semibold">총 탄수</div><div class="text-sm font-extrabold text-amber-800 tabular-nums">' + round1(sum.carb) + 'g</div></div>';
+      h += '    <div class="bg-emerald-50/70 rounded-2xl p-2.5"><div class="text-[10px] text-emerald-700 font-semibold">총 단백질</div><div class="text-sm font-extrabold text-emerald-800 tabular-nums">' + round1(sum.protein) + 'g</div></div>';
+      h += '    <div class="bg-sky-50/70 rounded-2xl p-2.5"><div class="text-[10px] text-sky-700 font-semibold">총 지방</div><div class="text-sm font-extrabold text-sky-800 tabular-nums">' + round1(sum.fat) + 'g</div></div>';
+      h += '    <div class="bg-teal-50/70 rounded-2xl p-2.5"><div class="text-[10px] text-teal-700 font-semibold">총 식이섬유</div><div class="text-sm font-extrabold text-teal-800 tabular-nums">' + round1(sum.fiber) + 'g</div></div>';
+      h += '    <div class="bg-slate-100 rounded-2xl p-2.5"><div class="text-[10px] text-slate-600 font-semibold">총 순탄수</div><div class="text-sm font-extrabold text-slate-800 tabular-nums">' + round1(sum.netCarb) + 'g</div></div>';
       h += '  </div>';
       h += '</div>';
 
@@ -1541,22 +1680,18 @@
       h += '  <div class="flex items-center justify-between text-xs"><span class="font-extrabold text-slate-900">기록일 기준 일평균</span><span class="font-bold text-emerald-700">목표 대비 ' + attainPct + '%</span></div>';
       h += '  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:' + attainPct + '%"></div></div>';
       h += '  <div class="text-[11px] text-slate-600 font-semibold flex flex-wrap justify-between gap-1">';
-      h += '    <span>평균 <strong class="text-slate-900">' + avgKcal.toLocaleString() + ' kcal</strong></span>';
-      h += '    <span>탄 ' + round1(sum.carb / div) + ' · 단 ' + round1(sum.protein / div) + ' · 지 ' + round1(sum.fat / div) + ' · 식이 ' + round1(sum.fiber / div) + 'g</span>';
+      h += '    <span>평균 <strong class="text-slate-900 tabular-nums">' + avgKcal.toLocaleString() + ' kcal</strong></span>';
+      h += '    <span class="tabular-nums">탄 ' + round1(sum.carb / div) + ' · 단 ' + round1(sum.protein / div) + ' · 지 ' + round1(sum.fat / div) + ' · 식이 ' + round1(sum.fiber / div) + 'g</span>';
       h += '  </div>';
       h += '</div>';
 
       h += '<div class="app-card p-4 space-y-2"><h3 class="text-xs font-extrabold text-slate-600 px-1">날짜별 기록 (터치하여 이동)</h3>';
       rows.slice().reverse().forEach(function(r) {
-        if (label === '월간' && r.t.count === 0) return;
         h += '<button type="button" onclick="jumpToDate(\'' + r.ds + '\')" class="w-full text-left flex items-center justify-between px-3 py-2.5 rounded-2xl hover:bg-slate-50 border border-slate-100 transition">';
-        h += '  <div><div class="text-xs font-bold text-slate-800">' + formatDateLabel(r.ds) + '</div><div class="text-[10px] text-slate-400">탄 ' + r.t.carb + ' · 단 ' + r.t.protein + ' · 지 ' + r.t.fat + ' · 식이 ' + r.t.fiber + 'g</div></div>';
-        h += '  <div class="text-right"><div class="text-xs font-extrabold ' + (r.t.count > 0 ? 'text-emerald-700' : 'text-slate-300') + '">' + r.t.kcal.toLocaleString() + ' kcal</div><div class="text-[10px] text-slate-400">' + r.t.count + '개 항목</div></div>';
+        h += '  <div><div class="text-xs font-bold text-slate-800">' + formatDateLabel(r.ds) + '</div><div class="text-[10px] text-slate-400 tabular-nums">탄 ' + r.t.carb + ' · 단 ' + r.t.protein + ' · 지 ' + r.t.fat + ' · 식이 ' + r.t.fiber + 'g</div></div>';
+        h += '  <div class="text-right"><div class="text-xs font-extrabold tabular-nums ' + (r.t.count > 0 ? 'text-emerald-700' : 'text-slate-300') + '">' + r.t.kcal.toLocaleString() + ' kcal</div><div class="text-[10px] text-slate-400">' + r.t.count + '개 항목</div></div>';
         h += '</button>';
       });
-      if (label === '월간' && activeDays === 0) {
-        h += '<div class="py-6 text-center text-xs text-slate-400">이 달에 기록된 식단이 없습니다.</div>';
-      }
       h += '</div>';
       return h;
     }
@@ -1565,8 +1700,346 @@
       document.getElementById('weeklyContent').innerHTML = buildPeriodHtml('주간', getWeekDates(currentDateStr));
     }
 
+    function renderMonthlyCalendar(dates, todayStr) {
+      var firstDate = parseDateStr(dates[0]);
+      var startDow = firstDate.getDay();
+      var totalDays = dates.length;
+      var goals = getEffectiveGoals(settings);
+      var isAllMode = monthlyCalMetric === 'all';
+      var activeMeta = isAllMode ? null : METRIC_META[monthlyCalMetric];
+
+      var metricChips = [
+        { k: 'kcal', label: '칼로리' },
+        { k: 'netCarb', label: '순탄수' },
+        { k: 'carb', label: '탄수' },
+        { k: 'protein', label: '단백질' },
+        { k: 'fiber', label: '식이섬유' },
+        { k: 'fat', label: '지방' },
+        { k: 'all', label: '종합(6/6)' }
+      ];
+
+      var h = '<div class="app-card p-3 sm:p-4 space-y-2.5">';
+      h += '  <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">';
+      metricChips.forEach(function(mc) {
+        var active = monthlyCalMetric === mc.k;
+        h += '<button type="button" onclick="setMonthlyCalMetric(\'' + mc.k + '\')" class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ' + (active ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') + '">' + mc.label + '</button>';
+      });
+      h += '  </div>';
+
+      // 엄격 100% 기준 안내 + 2상태 범례
+      var ruleHint = isAllMode
+        ? '종합 기준: 6개 지표(칼·탄·순·단·지·식) 모두 100% 충족 시 달성'
+        : (activeMeta.label + ' 기준: ' + (activeMeta.decimals === 0 ? goals[activeMeta.key].toLocaleString() : goals[activeMeta.key]) + activeMeta.unit + ' ' + (activeMeta.type === 'min' ? '이상(≥100%) 달성 · 미만 시 미달' : '이하(≤100%) 달성 · 초과 시 미달'));
+      h += '  <div class="flex flex-col gap-1 bg-slate-50 border border-slate-200/70 rounded-xl px-2.5 py-2 text-[10px]">';
+      h += '    <div class="font-bold text-slate-700">' + ruleHint + '</div>';
+      h += '    <div class="flex items-center gap-2.5 font-semibold text-slate-500">';
+      h += '      <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>달성 (100% 충족)</span>';
+      h += '      <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>미달/초과 (100% 이탈)</span>';
+      h += '      <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full border border-slate-300"></span>미기록</span>';
+      h += '    </div>';
+      h += '  </div>';
+
+      // 요일 헤더
+      var dows = ['일', '월', '화', '수', '목', '금', '토'];
+      h += '  <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold pt-0.5">';
+      dows.forEach(function(dw, idx) {
+        var col = idx === 0 ? 'text-rose-600' : (idx === 6 ? 'text-blue-600' : 'text-slate-400');
+        h += '<div class="' + col + '">' + dw + '</div>';
+      });
+      h += '  </div>';
+
+      // 7열 달력 그리드 (360px 안전)
+      h += '  <div style="display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px;">';
+      for (var pad = 0; pad < startDow; pad++) {
+        h += '<div class="min-h-[64px] sm:min-h-[72px] rounded-[10px] bg-slate-50/40"></div>';
+      }
+
+      for (var di = 0; di < totalDays; di++) {
+        var ds = dates[di];
+        var dayNum = di + 1;
+        var t = getDayTotals(ds);
+        var giC = getDayGiCounts(ds);
+        var isToday = ds === todayStr;
+        var isSelected = ds === selectedMonthCalDate;
+        var hasLog = t.count > 0;
+
+        var cellEv = null;
+        var evalAll = null;
+        var isAchieved = false;
+        var barPct = 0;
+        var mainTxt = '';
+        var subTxt = '';
+
+        if (hasLog) {
+          evalAll = evaluateDayAll(t, goals);
+          if (isAllMode) {
+            isAchieved = evalAll.allPass;
+            barPct = Math.round((evalAll.passCount / 6) * 100);
+            mainTxt = evalAll.passCount + '/6';
+            subTxt = isAchieved ? '전체달성' : '일부미달';
+          } else {
+            cellEv = evalAll.results[monthlyCalMetric];
+            isAchieved = cellEv.achieved;
+            barPct = Math.min(100, Math.round(cellEv.pct));
+            mainTxt = formatCalMetricValue(t, monthlyCalMetric);
+            subTxt = cellEv.pctText;
+          }
+        }
+
+        var bgColor = !hasLog ? '#f8fafc' : (isAchieved ? '#ecfdf5' : '#fef2f2');
+        var borderCss = isSelected
+          ? 'border:2px solid #0ea97a; box-shadow:0 0 0 1px rgba(14,169,122,0.18);'
+          : (!hasLog ? 'border:1px solid rgba(226,232,240,0.65);' : (isAchieved ? 'border:1px solid #6ee7b7;' : 'border:1px solid #fca5a5;'));
+
+        h += '<button type="button" onclick="selectMonthlyCalDate(\'' + ds + '\')" style="background:' + bgColor + '; ' + borderCss + '" class="min-h-[64px] sm:min-h-[72px] rounded-[10px] px-[2px] py-1 flex flex-col justify-between items-center text-center transition active:scale-[0.97]">';
+        h += '  <div class="w-full flex items-center justify-between px-0.5">';
+        h += '    <span class="text-[10px] sm:text-[11px] font-extrabold leading-none ' + (isToday ? 'bg-emerald-600 text-white rounded-full px-1 py-0.5' : 'text-slate-700') + '">' + dayNum + '</span>';
+        if (hasLog) {
+          h += '  <span class="text-[9px] font-black leading-none ' + (isAchieved ? 'text-emerald-600' : 'text-rose-600') + '">' + (isAchieved ? '✓' : '!') + '</span>';
+        }
+        h += '  </div>';
+
+        if (hasLog) {
+          h += '  <div class="w-full px-0.5 space-y-0.5">';
+          h += '    <div class="text-[10px] sm:text-[11px] font-extrabold text-slate-900 leading-tight tabular-nums truncate">' + mainTxt + '</div>';
+          h += '    <div class="w-full h-[3px] bg-slate-200/80 rounded-full overflow-hidden"><div class="h-full rounded-full ' + (isAchieved ? 'bg-emerald-500' : 'bg-rose-500') + '" style="width:' + barPct + '%"></div></div>';
+          h += '    <div class="text-[9px] font-bold leading-none tabular-nums truncate ' + (isAchieved ? 'text-emerald-700' : 'text-rose-600') + '">' + subTxt + '</div>';
+          h += '    <div class="flex items-center justify-center gap-0.5 pt-0.5">';
+          if (giC.low > 0) h += '<span class="w-1 h-1 rounded-full bg-emerald-500"></span>';
+          if (giC.mid > 0) h += '<span class="w-1 h-1 rounded-full bg-amber-400"></span>';
+          if (giC.high > 0) h += '<span class="w-1 h-1 rounded-full bg-rose-500"></span>';
+          h += '    </div>';
+          h += '  </div>';
+        } else {
+          h += '  <div class="h-4"></div>';
+        }
+        h += '</button>';
+      }
+
+      var rem = (7 - ((startDow + totalDays) % 7)) % 7;
+      for (var ep = 0; ep < rem; ep++) {
+        h += '<div class="min-h-[64px] sm:min-h-[72px] rounded-[10px] bg-slate-50/40"></div>';
+      }
+      h += '  </div>';
+      h += '</div>';
+      return h;
+    }
+
+    function renderMonthlySelectedDay(ds) {
+      var t = getDayTotals(ds);
+      var giC = getDayGiCounts(ds);
+      var items = getDayItems(ds);
+      var goals = getEffectiveGoals(settings);
+      var evalAll = evaluateDayAll(t, goals);
+
+      var h = '<div class="app-card p-4 space-y-3">';
+      h += '  <div class="flex items-center justify-between gap-2">';
+      h += '    <div class="flex items-center gap-1.5 min-w-0">';
+      h += '      <h4 class="text-sm font-extrabold text-slate-900 truncate">📌 ' + formatDateLabel(ds) + '</h4>';
+      if (t.count > 0) {
+        h += '    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full flex-shrink-0 ' + (evalAll.allPass ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200') + '">' + evalAll.passCount + '/6 ' + (evalAll.allPass ? '전체 달성' : '일부 미달') + '</span>';
+      } else {
+        h += '    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 flex-shrink-0">미기록</span>';
+      }
+      h += '    </div>';
+      h += '    <button type="button" onclick="jumpToDate(\'' + ds + '\')" class="text-[11px] font-bold text-emerald-700 hover:underline flex-shrink-0">일간 열기 →</button>';
+      h += '  </div>';
+
+      if (t.count === 0) {
+        h += '  <div class="py-5 text-center space-y-2.5">';
+        h += '    <p class="text-xs text-slate-400">이 날짜에 기록된 식단이 없습니다.</p>';
+        h += '    <button type="button" onclick="jumpToDate(\'' + ds + '\')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">+ 이 날짜에 식단 기록하기</button>';
+        h += '  </div>';
+      } else {
+        // 6개 지표 100% 달성 여부 그리드 (2×3)
+        h += '  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">';
+        ALL_METRIC_KEYS.forEach(function(k) {
+          var meta = METRIC_META[k];
+          var ev = evalAll.results[k];
+          var actualVal = meta.decimals === 0 ? Math.round(t[k]).toLocaleString() : round1(t[k]);
+          var targetVal = meta.decimals === 0 ? Math.round(goals[k]).toLocaleString() : round1(goals[k]);
+          var barW = Math.min(100, Math.round(ev.pct));
+
+          h += '<div class="rounded-xl p-2 border ' + (ev.achieved ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200') + ' space-y-1">';
+          h += '  <div class="flex items-center justify-between text-[10px]">';
+          h += '    <span class="font-extrabold text-slate-800">' + meta.label + ' <span class="font-normal text-slate-400">' + meta.ruleLabel + '</span></span>';
+          h += '    <span class="font-extrabold px-1.5 py-0.5 rounded ' + (ev.achieved ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') + '">' + ev.statusText + '</span>';
+          h += '  </div>';
+          h += '  <div class="flex items-baseline justify-between text-[11px] tabular-nums">';
+          h += '    <strong class="text-slate-900">' + actualVal + '<span class="text-[9px] font-semibold text-slate-400">/' + targetVal + '</span></strong>';
+          h += '    <span class="font-extrabold ' + (ev.achieved ? 'text-emerald-700' : 'text-rose-600') + '">' + ev.pctText + '</span>';
+          h += '  </div>';
+          h += '  <div class="w-full h-1.5 bg-white/80 rounded-full overflow-hidden"><div class="h-full rounded-full ' + (ev.achieved ? 'bg-emerald-500' : 'bg-rose-500') + '" style="width:' + barW + '%"></div></div>';
+          h += '</div>';
+        });
+        h += '  </div>';
+
+        h += '  <div class="text-[10px] font-bold text-slate-500 px-0.5">혈당 분포: <span class="text-emerald-700">낮음 ' + giC.low + '</span> · <span class="text-amber-700">보통 ' + giC.mid + '</span> · <span class="text-rose-600">높음 ' + giC.high + '</span></div>';
+
+        h += '  <div class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">';
+        MEALS.forEach(function(meal) {
+          var mItems = items.filter(function(x) { return x.meal === meal; });
+          if (!mItems.length) return;
+          h += '<div class="text-[11px] font-extrabold text-slate-500 pt-1">' + MEAL_ICONS[meal] + ' ' + meal + '</div>';
+          mItems.forEach(function(it) {
+            h += '<div class="flex items-center justify-between gap-2 bg-white border border-slate-100 rounded-xl px-2.5 py-1.5 text-[11px]">';
+            h += '  <div class="min-w-0 truncate"><strong class="text-slate-800">' + escapeHtml(it.name) + '</strong> <span class="text-slate-400">' + escapeHtml(it.amount) + '</span></div>';
+            h += '  <div class="flex items-center gap-1.5 flex-shrink-0">';
+            h += '    <span class="font-bold text-slate-700 tabular-nums">' + it.kcal + '</span>';
+            h += '    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ' + giBadgeClass(it.giLevel) + '">' + escapeHtml(it.giLevel) + '</span>';
+            h += '  </div>';
+            h += '</div>';
+          });
+        });
+        h += '  </div>';
+      }
+      h += '</div>';
+      return h;
+    }
+
+    function renderMonthlyList(dates) {
+      var goals = getEffectiveGoals(settings);
+      var isAllMode = monthlyCalMetric === 'all';
+      var activeMeta = isAllMode ? null : METRIC_META[monthlyCalMetric];
+
+      var h = '<div class="app-card p-4 space-y-2"><h3 class="text-xs font-extrabold text-slate-600 px-1">날짜별 100% 달성 기록 (터치하여 이동)</h3>';
+      var hasAny = false;
+      dates.slice().reverse().forEach(function(ds) {
+        var t = getDayTotals(ds);
+        if (t.count === 0) return;
+        hasAny = true;
+        var evalAll = evaluateDayAll(t, goals);
+        var isAchieved = isAllMode ? evalAll.allPass : evalAll.results[monthlyCalMetric].achieved;
+        var ev = isAllMode ? null : evalAll.results[monthlyCalMetric];
+        var rightVal = isAllMode
+          ? (evalAll.passCount + '/6')
+          : (formatCalMetricValue(t, monthlyCalMetric) + ' <span class="text-[10px] font-semibold text-slate-400">(' + ev.pctText + ')</span>');
+        var badgeTxt = isAllMode ? (evalAll.allPass ? '달성' : '일부미달') : ev.statusText;
+
+        h += '<button type="button" onclick="jumpToDate(\'' + ds + '\')" class="w-full text-left px-3 py-2.5 rounded-2xl border transition space-y-1.5 ' + (isAchieved ? 'bg-emerald-50/40 border-emerald-200/80' : 'bg-rose-50/40 border-rose-200/80') + '">';
+        h += '  <div class="flex items-center justify-between gap-2">';
+        h += '    <div class="text-xs font-bold text-slate-800">' + formatDateLabel(ds) + '</div>';
+        h += '    <div class="flex items-center gap-1.5">';
+        h += '      <span class="text-xs font-extrabold tabular-nums ' + (isAchieved ? 'text-emerald-700' : 'text-rose-600') + '">' + rightVal + '</span>';
+        h += '      <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ' + (isAchieved ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') + '">' + badgeTxt + '</span>';
+        h += '    </div>';
+        h += '  </div>';
+        h += '  <div class="flex items-center justify-between gap-2 flex-wrap">';
+        h += '    <div class="flex items-center gap-1">';
+        ALL_METRIC_KEYS.forEach(function(k) {
+          var m = METRIC_META[k];
+          var me = evalAll.results[k];
+          h += '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded ' + (me.achieved ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700') + '">' + m.shortLabel + '</span>';
+        });
+        h += '    </div>';
+        h += '    <span class="text-[10px] text-slate-400">' + (isAllMode ? '' : activeMeta.ruleLabel + ' · ') + t.count + '개 항목</span>';
+        h += '  </div>';
+        h += '</button>';
+      });
+      if (!hasAny) {
+        h += '<div class="py-6 text-center text-xs text-slate-400">이 달에 기록된 식단이 없습니다.</div>';
+      }
+      h += '</div>';
+      return h;
+    }
+
     function renderMonthlyView() {
-      document.getElementById('monthlyContent').innerHTML = buildPeriodHtml('월간', getMonthDates(currentDateStr));
+      var dates = getMonthDates(currentDateStr);
+      var todayStr = getLocalDateStr(new Date());
+      var goals = getEffectiveGoals(settings);
+      var curMonthPrefix = dates[0].slice(0, 7);
+      if (!selectedMonthCalDate || selectedMonthCalDate.slice(0, 7) !== curMonthPrefix) {
+        selectedMonthCalDate = (todayStr.slice(0, 7) === curMonthPrefix) ? todayStr : dates[0];
+      }
+
+      var isAllMode = monthlyCalMetric === 'all';
+      var activeKey = isAllMode ? 'kcal' : monthlyCalMetric;
+      var activeMeta = METRIC_META[activeKey];
+
+      var sum = { kcal: 0, carb: 0, protein: 0, fat: 0, fiber: 0, netCarb: 0 };
+      var activeDays = 0;
+      var allPassDays = 0;
+      var activeMetricPassDays = 0;
+      var giTot = { low: 0, mid: 0, high: 0 };
+
+      dates.forEach(function(ds) {
+        var t = getDayTotals(ds);
+        if (t.count > 0) {
+          activeDays += 1;
+          sum.kcal += t.kcal; sum.carb += t.carb; sum.protein += t.protein;
+          sum.fat += t.fat; sum.fiber += t.fiber; sum.netCarb += t.netCarb;
+          var ea = evaluateDayAll(t, goals);
+          if (ea.allPass) allPassDays += 1;
+          if (isAllMode ? ea.allPass : ea.results[activeKey].achieved) activeMetricPassDays += 1;
+          var gc = getDayGiCounts(ds);
+          giTot.low += gc.low; giTot.mid += gc.mid; giTot.high += gc.high;
+        }
+      });
+
+      var div = activeDays || 1;
+      var passRatePct = activeDays > 0 ? Math.round((activeMetricPassDays / activeDays) * 100) : 0;
+      var avgMetricTxt = activeMeta.decimals === 0 ? Math.round(sum[activeKey] / div).toLocaleString() : (round1(sum[activeKey] / div) + activeMeta.unit);
+      var totMetricTxt = activeMeta.decimals === 0 ? Math.round(sum[activeKey]).toLocaleString() : (round1(sum[activeKey]) + activeMeta.unit);
+
+      var giAll = giTot.low + giTot.mid + giTot.high;
+      var lowPct = giAll ? Math.round((giTot.low / giAll) * 100) : 0;
+      var midPct = giAll ? Math.round((giTot.mid / giAll) * 100) : 0;
+      var highPct = giAll ? Math.max(0, 100 - lowPct - midPct) : 0;
+
+      var h = '';
+      h += '<div class="app-card p-4 space-y-3">';
+      h += '  <div class="flex items-start justify-between gap-2">';
+      h += '    <div>';
+      h += '      <div class="flex items-center gap-1.5">';
+      h += '        <h3 class="text-sm font-extrabold text-slate-900">월간 합계 · 평균</h3>';
+      h += '        <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">100% 기준</span>';
+      h += '      </div>';
+      h += '      <p class="text-[10px] text-slate-500 mt-0.5">상한(칼·탄·순·지) ≤100% · 하한(단·식) ≥100%</p>';
+      h += '    </div>';
+      h += '    <button type="button" onclick="setMonthlyCalMetric(\'all\')" class="text-[10px] font-bold px-2 py-1 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition flex-shrink-0">전 지표(6/6): ' + allPassDays + '/' + activeDays + '일</button>';
+      h += '  </div>';
+
+      // 4 KPI 카드
+      h += '  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">';
+      h += '    <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-[10px] text-slate-500 font-semibold">기록 일수</div><div class="text-sm font-extrabold text-slate-900 tabular-nums">' + activeDays + '일</div></div>';
+      h += '    <div class="rounded-2xl p-2.5 ' + (passRatePct === 100 && activeDays > 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-50 text-slate-900') + '"><div class="text-[10px] text-slate-500 font-semibold">' + (isAllMode ? '전 지표(6/6)' : activeMeta.label) + ' 달성</div><div class="text-sm font-extrabold tabular-nums">' + activeMetricPassDays + '/' + activeDays + '일 <span class="text-[10px] text-emerald-700">(' + passRatePct + '%)</span></div></div>';
+      h += '    <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-[10px] text-slate-500 font-semibold">' + activeMeta.label + ' 일 평균</div><div class="text-sm font-extrabold text-slate-900 tabular-nums">' + avgMetricTxt + '</div></div>';
+      h += '    <div class="bg-slate-50 rounded-2xl p-2.5"><div class="text-[10px] text-slate-500 font-semibold">' + activeMeta.label + ' 월 총합</div><div class="text-sm font-extrabold text-slate-900 tabular-nums">' + totMetricTxt + '</div></div>';
+      h += '  </div>';
+
+      // 달성률 미니 바
+      h += '  <div class="space-y-1">';
+      h += '    <div class="flex justify-between text-[10px] font-bold text-slate-600"><span>' + (isAllMode ? '전 지표(6/6) ' : activeMeta.label + ' ') + '달성률</span><span class="text-emerald-700 tabular-nums">' + passRatePct + '%</span></div>';
+      h += '    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:' + passRatePct + '%"></div></div>';
+      h += '  </div>';
+
+      // 월간 혈당 분포 바
+      h += '  <div class="space-y-1">';
+      h += '    <div class="flex justify-between text-[10px] font-bold text-slate-600"><span>월간 혈당 부담도 분포</span><span class="tabular-nums"><span class="text-emerald-700">낮음 ' + giTot.low + '</span> · <span class="text-amber-600">보통 ' + giTot.mid + '</span> · <span class="text-rose-600">높음 ' + giTot.high + '</span></span></div>';
+      h += '    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">';
+      if (giAll > 0) {
+        if (lowPct > 0) h += '<div class="h-full bg-emerald-500" style="width:' + lowPct + '%"></div>';
+        if (midPct > 0) h += '<div class="h-full bg-amber-400" style="width:' + midPct + '%"></div>';
+        if (highPct > 0) h += '<div class="h-full bg-rose-500" style="width:' + highPct + '%"></div>';
+      }
+      h += '    </div>';
+      h += '  </div>';
+
+      // 달력 / 목록 전환
+      h += '  <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl">';
+      h += '    <button type="button" onclick="setMonthlyViewMode(\'calendar\')" class="py-1.5 rounded-xl text-xs font-bold transition ' + (monthlyViewMode === 'calendar' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500') + '">📅 달력 보기</button>';
+      h += '    <button type="button" onclick="setMonthlyViewMode(\'list\')" class="py-1.5 rounded-xl text-xs font-bold transition ' + (monthlyViewMode === 'list' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500') + '">📋 목록 보기</button>';
+      h += '  </div>';
+      h += '</div>';
+
+      if (monthlyViewMode === 'calendar') {
+        h += renderMonthlyCalendar(dates, todayStr);
+        h += renderMonthlySelectedDay(selectedMonthCalDate);
+      } else {
+        h += renderMonthlyList(dates);
+      }
+
+      document.getElementById('monthlyContent').innerHTML = h;
     }
 
     // =========================================================================
