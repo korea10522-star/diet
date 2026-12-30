@@ -28,7 +28,7 @@
       max-width: 520px;
       margin: 0 auto;
       min-height: 100vh;
-      padding: 0 10px 88px;
+      padding: 0 10px 92px;
     }
 
     /* Diagnostics & Protection Banners */
@@ -134,7 +134,7 @@
     .seg-bar-2 { grid-template-columns: repeat(2, 1fr); }
     .seg-bar-4 { grid-template-columns: repeat(4, 1fr); }
     .seg-btn {
-      padding: 8px 4px;
+      padding: 7px 4px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 700;
@@ -180,9 +180,14 @@
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 16px;
-      padding: 14px;
+      padding: 13px;
       margin-bottom: 10px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .quick-card {
+      border-color: #a7f3d0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.08);
+      padding: 11px 12px;
     }
     .row { display: flex; align-items: center; gap: 6px; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -225,6 +230,68 @@
       background: #fef3c7;
       color: #b45309;
       border: 1px solid #fde68a;
+    }
+
+    /* Quick Add Panel */
+    .quick-meal-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .qmeal-btn {
+      padding: 6px 2px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .qmeal-btn.active {
+      background: #0f9f78;
+      color: #ffffff;
+      border-color: #0f9f78;
+      box-shadow: 0 2px 6px rgba(15, 159, 120, 0.22);
+    }
+    .fav-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 6px;
+      margin-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .fav-chip {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .fav-chip-add {
+      padding: 4px 8px 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400e;
+    }
+    .fav-chip-gear {
+      padding: 4px 7px 4px 4px;
+      border-left: 1px solid #fde68a;
+      display: inline-flex;
+      align-items: center;
+      color: #b45309;
+    }
+    .drop-active {
+      outline: 2px dashed #10b981;
+      background: #ecfdf5;
     }
 
     /* Summary Card */
@@ -303,7 +370,7 @@
       justify-content: center;
       gap: 5px;
       border-radius: 11px;
-      padding: 9px 12px;
+      padding: 8px 12px;
       font-size: 12px;
       font-weight: 800;
       white-space: nowrap;
@@ -311,7 +378,7 @@
     .btn-primary {
       background: #0f9f78;
       color: #ffffff;
-      box-shadow: 0 3px 8px rgba(15, 159, 120, 0.24);
+      box-shadow: 0 3px 8px rgba(15, 159, 120, 0.22);
     }
     .btn-soft {
       background: #ecfdf5;
@@ -334,7 +401,7 @@
       width: 100%;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       background: #f8fafc;
       color: #0f172a;
       outline: none;
@@ -343,7 +410,7 @@
       border-color: #0f9f78;
       background: #ffffff;
     }
-    .field-textarea { resize: vertical; min-height: 68px; }
+    .field-textarea { resize: vertical; min-height: 62px; }
     .form-label {
       display: flex;
       align-items: center;
@@ -353,10 +420,11 @@
       color: #334155;
       margin-bottom: 3px;
     }
-    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 
-    /* Meal Sections & Clean Food Cards (Keeps tip + 영양표, Hides calcNote) */
+    /* Meal Sections & Clean Food Cards */
     .meal-head {
       display: flex;
       align-items: flex-start;
@@ -496,7 +564,7 @@
     }
 
     .photo-preview-wrap { position: relative; display: inline-block; }
-    .photo-preview-img { max-width: 100%; max-height: 130px; border-radius: 10px; border: 1px solid #cbd5e1; display: block; }
+    .photo-preview-img { max-width: 100%; max-height: 110px; border-radius: 10px; border: 1px solid #cbd5e1; display: block; }
     .photo-remove-btn {
       position: absolute;
       top: 4px;
@@ -530,21 +598,34 @@
     .guide-details[open] summary { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0; }
     .guide-list { margin: 4px 0 0; padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
 
+    /* Undo Toast */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       color: #ffffff;
-      padding: 9px 15px;
+      padding: 9px 12px 9px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       z-index: 1200;
-      max-width: 90vw;
-      text-align: center;
+      max-width: 92vw;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    }
+    .toast-undo {
+      background: #10b981;
+      color: #ffffff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     @media (max-width: 390px) {
@@ -593,7 +674,7 @@
         </div>
         <div style="min-width:0;">
           <div class="brand-title">혈당·탄단지 식단기</div>
-          <div class="brand-sub">순탄수·영양표·팁 기록</div>
+          <div class="brand-sub">즉시 기록 · 순탄수·영양표·팁</div>
         </div>
       </div>
       <div class="header-actions">
@@ -658,18 +739,141 @@
         <div id="dailyMiniChips" class="mini-chips-5"></div>
       </section>
 
-      <!-- Primary Add CTA -->
-      <div style="margin-bottom:10px;">
-        <button type="button" id="openInputModalBtn" class="btn btn-primary" style="width:100%;padding:12px;font-size:14px;">+ 식단 추가</button>
-      </div>
+      <!-- ALWAYS-OPEN INLINE QUICK ADD PANEL (ZERO-BUTTON INSTANT ADD) -->
+      <section id="quickAddPanel" class="card quick-card">
+        <div class="row-between" style="margin-bottom:6px;">
+          <strong class="text-sm" style="color:#065f46;">빠른 식단 기록</strong>
+          <button type="button" id="quickCollapseBtn" class="btn btn-secondary btn-sm" style="padding:3px 9px;">접기 ▴</button>
+        </div>
+
+        <div id="quickPanelBody">
+          <!-- Auto-selected Meal Pills -->
+          <div class="quick-meal-bar">
+            <button type="button" class="qmeal-btn" data-qmeal="breakfast">🌅 아침</button>
+            <button type="button" class="qmeal-btn" data-qmeal="lunch">☀️ 점심</button>
+            <button type="button" class="qmeal-btn" data-qmeal="dinner">🌙 저녁</button>
+            <button type="button" class="qmeal-btn" data-qmeal="snack">🍎 간식</button>
+          </div>
+
+          <!-- 1-Tap Favorites Chip Strip -->
+          <div id="quickFavStrip" class="fav-strip hidden"></div>
+
+          <!-- 4 Compact Inline Mode Tabs -->
+          <div class="seg-bar seg-bar-4" style="margin-bottom:8px;">
+            <button type="button" class="seg-btn active" data-quick-tab="paste">📋 복붙</button>
+            <button type="button" class="seg-btn" data-quick-tab="api">⚡ API</button>
+            <button type="button" class="seg-btn" data-quick-tab="fav">⭐ 즐겨찾기</button>
+            <button type="button" class="seg-btn" data-quick-tab="manual">✏️ 직접</button>
+          </div>
+
+          <!-- MODE 1: Paste (Instant Auto-Add on Paste) -->
+          <div id="qPanelPaste" class="col" style="gap:6px;">
+            <div class="row-between" style="gap:6px;">
+              <div class="row" style="gap:4px;">
+                <button type="button" id="copyGeminiPromptBtn" class="btn btn-soft btn-sm">프롬프트 복사</button>
+                <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">제미나이 ↗</a>
+              </div>
+              <label class="row text-xs" style="gap:4px;cursor:pointer;white-space:nowrap;">
+                <input id="quickAutoPasteChk" type="checkbox" checked style="width:14px;height:14px;accent-color:#0f9f78;" />
+                <span class="font-bold">붙여넣기 즉시 등록</span>
+              </label>
+            </div>
+            <textarea id="pasteJsonInput" class="field-textarea" placeholder="제미나이 JSON을 붙여넣으면 즉시 추가됩니다. (Ctrl+Enter 가능)"></textarea>
+            <div class="row" style="gap:6px;">
+              <button type="button" id="clearPasteBtn" class="btn btn-secondary btn-sm">비우기</button>
+              <button type="button" id="parsePreviewBtn" class="btn btn-primary btn-sm" style="flex:1;">분석 / 등록</button>
+            </div>
+          </div>
+
+          <!-- MODE 2: API (Instant Analyze & Add) -->
+          <div id="qPanelApi" class="col hidden" style="gap:6px;">
+            <div class="row" style="gap:5px;">
+              <input id="apiPromptInput" class="field-input" type="text" placeholder="예: 현미밥 반공기, 고등어구이 1토막 (Enter 즉시 추가)" style="flex:1;" />
+              <button type="button" id="apiAnalyzeBtn" class="btn btn-primary btn-sm" style="padding:7px 11px;">분석·추가</button>
+            </div>
+            <div id="apiPhotoWrap" class="hidden">
+              <div class="photo-preview-wrap">
+                <img id="apiPhotoImg" class="photo-preview-img" src="" alt="첨부 사진" />
+                <button type="button" id="apiPhotoRemoveBtn" class="photo-remove-btn" aria-label="사진 제거">×</button>
+              </div>
+            </div>
+            <div class="row-between" style="gap:6px;">
+              <div class="row" style="gap:5px;">
+                <input type="file" id="apiPhotoFile" accept="image/*" class="hidden" />
+                <button type="button" id="apiPhotoBtn" class="btn btn-secondary btn-sm">📷 사진 첨부 / 붙여넣기</button>
+              </div>
+              <span class="muted" style="font-size:10px;">이미지 드래그·Ctrl+V 지원</span>
+            </div>
+            <div id="apiErrBox" class="diag-banner hidden" style="margin:0;padding:8px 10px;">
+              <div id="apiErrText"></div>
+            </div>
+          </div>
+
+          <!-- MODE 3: Favorites Inline List -->
+          <div id="qPanelFav" class="col hidden" style="gap:6px;">
+            <input id="favInlineSearch" class="field-input" type="text" placeholder="즐겨찾기 검색..." />
+            <div id="favInlineList" class="col" style="gap:6px;max-height:240px;overflow-y:auto;"></div>
+          </div>
+
+          <!-- MODE 4: Manual Rapid Entry -->
+          <div id="qPanelManual" class="col hidden" style="gap:6px;">
+            <div class="form-grid-2">
+              <input id="manName" class="field-input" type="text" placeholder="음식명 (필수)" />
+              <input id="manAmount" class="field-input" type="text" placeholder="분량 (예: 1개 140g)" />
+            </div>
+            <div class="form-grid-4">
+              <div>
+                <div class="form-label" style="font-size:10px;"><span>탄수g</span><span id="manNetBadge" class="net-pill tabular" style="font-size:9px;padding:0 4px;">순 0</span></div>
+                <input id="manCarb" class="field-input tabular" type="number" step="0.1" min="0" placeholder="0" />
+              </div>
+              <div>
+                <div class="form-label" style="font-size:10px;">단백g</div>
+                <input id="manProtein" class="field-input tabular" type="number" step="0.1" min="0" placeholder="0" />
+              </div>
+              <div>
+                <div class="form-label" style="font-size:10px;">지방g</div>
+                <input id="manFat" class="field-input tabular" type="number" step="0.1" min="0" placeholder="0" />
+              </div>
+              <div>
+                <div class="form-label" style="font-size:10px;">식이g</div>
+                <input id="manFiber" class="field-input tabular" type="number" step="0.1" min="0" placeholder="0" />
+              </div>
+            </div>
+            <div class="form-grid-3">
+              <input id="manKcal" class="field-input tabular" type="number" step="1" min="0" placeholder="열량(자동)" />
+              <select id="manGi" class="field-select">
+                <option value="auto">혈당 자동</option>
+                <option value="낮음">혈당 낮음</option>
+                <option value="보통">혈당 보통</option>
+                <option value="높음">혈당 높음</option>
+              </select>
+              <label class="row text-xs" style="gap:4px;justify-content:center;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;cursor:pointer;">
+                <input id="manIsLabel" type="checkbox" style="width:14px;height:14px;accent-color:#d97706;" />
+                <span>영양표</span>
+              </label>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input id="manTip" class="field-input" type="text" placeholder="팁 (선택, 한 줄 메모)" style="flex:1;" />
+              <button type="button" id="manSubmitBtn" class="btn btn-primary btn-sm" style="padding:7px 14px;">바로 추가</button>
+            </div>
+          </div>
+
+          <!-- Shared STEP 3 Inline Preview (shown when auto-add unchecked) -->
+          <div id="previewSection" class="col hidden" style="gap:6px;margin-top:8px;border-top:1px solid #e2e8f0;padding-top:8px;">
+            <div class="row-between">
+              <strong id="previewTitle" class="text-xs">STEP 3 · 미리보기 (0개)</strong>
+              <button type="button" id="previewClearBtn" class="btn btn-secondary btn-sm">비우기</button>
+            </div>
+            <div id="previewList" class="col" style="gap:6px;"></div>
+            <button type="button" id="commitPreviewBtn" class="btn btn-primary">선택 항목 등록</button>
+          </div>
+        </div>
+      </section>
 
       <!-- Empty Day Sample CTA -->
-      <div id="emptyDayBar" class="card hidden" style="text-align:center;padding:16px;">
-        <div class="muted text-sm" style="margin-bottom:10px;">아직 오늘 기록된 식단이 없습니다.</div>
-        <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="emptyAddBtn" class="btn btn-primary btn-sm">+ 식단 추가</button>
-          <button type="button" id="loadSampleBtn" class="btn btn-soft btn-sm">샘플 1일치 체험</button>
-        </div>
+      <div id="emptyDayBar" class="card hidden" style="text-align:center;padding:12px;">
+        <span class="muted text-xs" style="margin-right:8px;">오늘 기록이 비어 있습니다.</span>
+        <button type="button" id="loadSampleBtn" class="btn btn-soft btn-sm">샘플 1일치 체험</button>
       </div>
 
       <!-- 4 Meal Sections -->
@@ -683,150 +887,7 @@
     <main id="monthlyView" class="hidden"></main>
   </div>
 
-  <!-- MODAL 1: Hybrid Input Modal -->
-  <div id="inputModal" class="modal-backdrop hidden">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <strong style="font-size:15px;">식단 추가</strong>
-        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="inputModal">닫기</button>
-      </div>
-      <div class="seg-bar seg-bar-4" style="margin-bottom:10px;">
-        <button type="button" class="seg-btn active" data-input-tab="api">⚡ API</button>
-        <button type="button" class="seg-btn" data-input-tab="paste">📋 복붙</button>
-        <button type="button" class="seg-btn" data-input-tab="manual">✏️ 직접</button>
-        <button type="button" class="seg-btn" data-input-tab="fav">⭐ 즐겨찾기</button>
-      </div>
-
-      <div class="form-grid-2" style="margin-bottom:10px;">
-        <div>
-          <label class="form-label" for="inputMealSelect">끼니</label>
-          <select id="inputMealSelect" class="field-select">
-            <option value="breakfast">아침</option>
-            <option value="lunch">점심</option>
-            <option value="dinner">저녁</option>
-            <option value="snack">간식</option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label" for="inputDateDisplay">기록 날짜</label>
-          <input id="inputDateDisplay" class="field-input" type="date" />
-        </div>
-      </div>
-
-      <!-- Mode A: API -->
-      <div id="panelApi" class="col" style="gap:8px;">
-        <textarea id="apiPromptInput" class="field-textarea" placeholder="예: 한트바커 페퍼 그릴 닭가슴살 1개 (140g), 삶은 양배추 50g"></textarea>
-        <div id="apiPhotoWrap" class="hidden">
-          <div class="photo-preview-wrap">
-            <img id="apiPhotoImg" class="photo-preview-img" src="" alt="첨부 사진" />
-            <button type="button" id="apiPhotoRemoveBtn" class="photo-remove-btn" aria-label="사진 제거">×</button>
-          </div>
-        </div>
-        <div class="row" style="gap:6px;">
-          <input type="file" id="apiPhotoFile" accept="image/*" class="hidden" />
-          <button type="button" id="apiPhotoBtn" class="btn btn-secondary">📷 사진 첨부</button>
-          <button type="button" id="apiAnalyzeBtn" class="btn btn-primary" style="flex:1;">⚡ 분석 후 미리보기</button>
-        </div>
-        <div id="apiErrBox" class="diag-banner hidden" style="margin:0;">
-          <div id="apiErrText"></div>
-        </div>
-      </div>
-
-      <!-- Mode B: Paste -->
-      <div id="panelPaste" class="col hidden" style="gap:8px;">
-        <div class="kpi-box col" style="gap:6px;">
-          <div class="text-xs font-extrabold">STEP 1 · 프롬프트 복사</div>
-          <div class="row" style="gap:6px;">
-            <button type="button" id="copyGeminiPromptBtn" class="btn btn-soft btn-sm" style="flex:1;">프롬프트 복사</button>
-            <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">제미나이 열기 ↗</a>
-          </div>
-        </div>
-        <div class="kpi-box col" style="gap:6px;">
-          <div class="row-between">
-            <span class="text-xs font-extrabold">STEP 2 · JSON 붙여넣기</span>
-            <button type="button" id="clearPasteBtn" class="btn btn-danger btn-sm">전체 지우기</button>
-          </div>
-          <textarea id="pasteJsonInput" class="field-textarea" placeholder='[{"name":"...","amount":"...","kcal":0,...,"isNutritionLabel":true,"tip":"..."}]'></textarea>
-          <button type="button" id="parsePreviewBtn" class="btn btn-primary">미리보기 분석</button>
-        </div>
-      </div>
-
-      <!-- Shared STEP 3 Preview (used by API & Paste) -->
-      <div id="previewSection" class="col hidden" style="gap:6px;margin-top:10px;border-top:1px solid #e2e8f0;padding-top:10px;">
-        <div class="row-between">
-          <strong id="previewTitle" class="text-xs">STEP 3 · 미리보기 (0개)</strong>
-          <button type="button" id="previewClearBtn" class="btn btn-secondary btn-sm">비우기</button>
-        </div>
-        <div id="previewList" class="col" style="gap:7px;"></div>
-        <button type="button" id="commitPreviewBtn" class="btn btn-primary">선택 항목 등록</button>
-      </div>
-
-      <!-- Mode C: Manual -->
-      <div id="panelManual" class="col hidden" style="gap:8px;">
-        <div class="form-grid-2">
-          <div>
-            <label class="form-label" for="manName">음식명</label>
-            <input id="manName" class="field-input" type="text" placeholder="예: 반숙란" />
-          </div>
-          <div>
-            <label class="form-label" for="manAmount">분량</label>
-            <input id="manAmount" class="field-input" type="text" placeholder="예: 1개 (50g)" />
-          </div>
-        </div>
-        <div class="form-grid-2">
-          <div>
-            <label class="form-label" for="manCarb"><span>탄수화물 (g)</span><span id="manNetBadge" class="net-pill tabular">순탄수 0g</span></label>
-            <input id="manCarb" class="field-input tabular" type="number" step="0.1" min="0" value="0" />
-          </div>
-          <div>
-            <label class="form-label" for="manFiber">식이섬유 (g)</label>
-            <input id="manFiber" class="field-input tabular" type="number" step="0.1" min="0" value="0" />
-          </div>
-        </div>
-        <div class="form-grid-3">
-          <div>
-            <label class="form-label" for="manProtein">단백질 (g)</label>
-            <input id="manProtein" class="field-input tabular" type="number" step="0.1" min="0" value="0" />
-          </div>
-          <div>
-            <label class="form-label" for="manFat">지방 (g)</label>
-            <input id="manFat" class="field-input tabular" type="number" step="0.1" min="0" value="0" />
-          </div>
-          <div>
-            <label class="form-label" for="manKcal"><span>열량</span><button type="button" id="manCalcKcalBtn" class="muted" style="font-size:10px;text-decoration:underline;">자동계산</button></label>
-            <input id="manKcal" class="field-input tabular" type="number" step="1" min="0" value="0" />
-          </div>
-        </div>
-        <div class="form-grid-2">
-          <div>
-            <label class="form-label" for="manGi">혈당 부담도</label>
-            <select id="manGi" class="field-select">
-              <option value="낮음">낮음</option>
-              <option value="보통">보통</option>
-              <option value="높음">높음</option>
-            </select>
-          </div>
-          <label class="row text-xs" style="gap:6px;padding-top:18px;cursor:pointer;">
-            <input id="manIsLabel" type="checkbox" style="width:16px;height:16px;accent-color:#d97706;" />
-            <span><strong>영양표</strong> 표기값 유지</span>
-          </label>
-        </div>
-        <div>
-          <label class="form-label" for="manTip">팁 (한 줄 메모, 선택)</label>
-          <input id="manTip" class="field-input" type="text" placeholder="예: 채소와 함께 드시면 혈당 안정에 유리합니다." />
-        </div>
-        <button type="button" id="manSubmitBtn" class="btn btn-primary">직접 등록하기</button>
-      </div>
-
-      <!-- Mode D: Favorites Inside Input Modal -->
-      <div id="panelFavInline" class="col hidden" style="gap:8px;">
-        <input id="favInlineSearch" class="field-input" type="text" placeholder="즐겨찾기 음식 검색..." />
-        <div id="favInlineList" class="col" style="gap:7px;"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 2: Edit Item Modal -->
+  <!-- MODAL 1: Edit Item Modal -->
   <div id="editModal" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -899,7 +960,7 @@
         </div>
         <div>
           <label class="form-label" for="editTip">팁 (한 줄 메모)</label>
-          <textarea id="editTip" class="field-textarea" style="min-height:56px;" placeholder="혈당 또는 영양 팁 (선택)"></textarea>
+          <textarea id="editTip" class="field-textarea" style="min-height:52px;" placeholder="혈당 또는 영양 팁 (선택)"></textarea>
         </div>
         <label class="row text-xs" style="gap:6px;cursor:pointer;">
           <input id="editSyncFav" type="checkbox" style="width:15px;height:15px;accent-color:#f59e0b;" />
@@ -913,11 +974,11 @@
     </div>
   </div>
 
-  <!-- MODAL 3: Standalone Favorites Modal -->
+  <!-- MODAL 2: Standalone Favorites / Portion Scaling Modal -->
   <div id="favModal" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
-        <strong style="font-size:15px;">⭐ 즐겨찾기</strong>
+        <strong style="font-size:15px;">⭐ 즐겨찾기 · 분량 조절</strong>
         <button type="button" class="btn btn-secondary btn-sm" data-close-modal="favModal">닫기</button>
       </div>
       <div class="col" style="gap:8px;">
@@ -935,7 +996,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: Settings & Backup Modal -->
+  <!-- MODAL 3: Settings & Backup Modal -->
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -975,6 +1036,39 @@
           </div>
         </div>
 
+        <div>
+          <div class="text-xs font-extrabold" style="margin-bottom:4px;">끼니별 권장 가이드</div>
+          <div class="form-grid-4">
+            <div>
+              <label class="form-label" for="setDinnerCarb" style="font-size:10px;">저녁 탄</label>
+              <input id="setDinnerCarb" class="field-input tabular" type="number" min="0" />
+            </div>
+            <div>
+              <label class="form-label" for="setDinnerFiber" style="font-size:10px;">저녁 식이</label>
+              <input id="setDinnerFiber" class="field-input tabular" type="number" min="0" />
+            </div>
+            <div>
+              <label class="form-label" for="setSnackCarb" style="font-size:10px;">간식 탄</label>
+              <input id="setSnackCarb" class="field-input tabular" type="number" min="0" />
+            </div>
+            <div>
+              <label class="form-label" for="setSnackFiber" style="font-size:10px;">간식 식이</label>
+              <input id="setSnackFiber" class="field-input tabular" type="number" min="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col" style="gap:5px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;">
+          <label class="row text-xs" style="gap:7px;cursor:pointer;">
+            <input id="setQuickOpen" type="checkbox" style="width:16px;height:16px;accent-color:#0f9f78;" />
+            <span class="font-bold">빠른 입력창 항상 열기</span>
+          </label>
+          <label class="row text-xs" style="gap:7px;cursor:pointer;">
+            <input id="setAutoPaste" type="checkbox" style="width:16px;height:16px;accent-color:#0f9f78;" />
+            <span class="font-bold">JSON 붙여넣기 즉시 자동 등록</span>
+          </label>
+        </div>
+
         <div class="form-grid-2">
           <div>
             <label class="form-label" for="setGiMode">혈당 판정 모드</label>
@@ -988,6 +1082,7 @@
             <label class="form-label" for="setModel">Gemini 모델</label>
             <select id="setModel" class="field-select">
               <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
               <option value="gemini-2.0-flash">gemini-2.0-flash</option>
               <option value="gemini-1.5-flash">gemini-1.5-flash</option>
@@ -1042,8 +1137,11 @@
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toastEl" class="toast hidden"></div>
+  <!-- Undo Toast -->
+  <div id="toastEl" class="toast hidden">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastUndoBtn" class="toast-undo hidden">실행 취소</button>
+  </div>
 
   <script>
     // =========================================================================
@@ -1073,19 +1171,14 @@
       { p: 100, r: 239, g: 68, b: 68 },
       { p: 115, r: 185, g: 28, b: 28 }
     ];
-    var LOWER_STOPS = [
-      { p: 0, r: 185, g: 28, b: 28 },
-      { p: 30, r: 220, g: 38, b: 38 },
-      { p: 55, r: 239, g: 68, b: 68 },
-      { p: 78, r: 245, g: 158, b: 11 },
-      { p: 100, r: 16, g: 185, b: 129 },
-      { p: 120, r: 4, g: 120, b: 87 }
-    ];
     var DEFAULT_SETTINGS = {
       apiKey: '',
       model: 'gemini-3.8-flash',
       giMode: 'hybrid',
       lowerThresholdPct: 80,
+      quickPanelOpen: true,
+      quickAutoAddOnPaste: true,
+      defaultQuickMode: 'paste',
       kcal: 2000,
       carb: 200,
       protein: 135,
@@ -1106,7 +1199,9 @@
     var logsLoadError = false;
     var logsRawBackup = '';
     var activeTab = 'daily';
-    var inputTab = 'api';
+    var quickTab = 'paste';
+    var quickMeal = 'breakfast';
+    var quickPanelOpen = true;
     var selectedDate = '';
     var weeklyAnchorDate = '';
     var monthlyYear = 2026;
@@ -1121,6 +1216,7 @@
     var editingOrigDate = '';
     var favPortions = {};
     var toastTimer = null;
+    var undoSnapshot = null;
     var lastDiagError = '';
     var isAnalyzing = false;
 
@@ -1158,6 +1254,15 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    function detectMealByTime() {
+      var h = new Date().getHours();
+      if (h >= 5 && h <= 10) return 'breakfast';
+      if (h >= 11 && h <= 14) return 'lunch';
+      if (h >= 15 && h <= 17) return 'snack';
+      if (h >= 18 && h <= 21) return 'dinner';
+      return 'snack';
+    }
+
     function formatDateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
     function getTodayStr() { return formatDateStr(new Date()); }
     function parseDateStr(ds) {
@@ -1185,13 +1290,25 @@
       catch (e) { memoryStorage[key] = String(val); return false; }
     }
 
-    function showToast(msg) {
+    function showToast(msg, undoDate, undoPrevItems) {
       var el = byId('toastEl');
-      if (!el) return;
-      el.textContent = String(msg || '');
+      var txt = byId('toastMsg');
+      var btn = byId('toastUndoBtn');
+      if (!el || !txt || !btn) return;
+      txt.textContent = String(msg || '');
+      if (undoDate && undoPrevItems) {
+        undoSnapshot = { date: undoDate, items: cloneObj(undoPrevItems) };
+        btn.classList.remove('hidden');
+      } else {
+        undoSnapshot = null;
+        btn.classList.add('hidden');
+      }
       el.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(function() { el.classList.add('hidden'); }, 2200);
+      toastTimer = setTimeout(function() {
+        el.classList.add('hidden');
+        undoSnapshot = null;
+      }, undoDate ? 5000 : 2400);
     }
 
     function copyTextFallback(text, msg) {
@@ -1215,7 +1332,7 @@
     function closeModal(id) { var el = byId(id); if (el) el.classList.add('hidden'); }
 
     // =========================================================================
-    // 3. Continuous RGB Gradient & 5-Metric Strict 100% Engine
+    // 3. Continuous RGB Gradient & 5-Metric Strict Achievement Engine
     // =========================================================================
     function getEffectiveGoals(s) {
       var c = s || settings;
@@ -1275,9 +1392,8 @@
       var thr = Math.max(1, toNum(threshold, 80));
       var belowStops = [
         { p: 0, r: 185, g: 28, b: 28 },
-        { p: thr * 0.35, r: 220, g: 38, b: 38 },
-        { p: thr * 0.65, r: 239, g: 68, b: 68 },
-        { p: thr * 0.9, r: 245, g: 158, b: 11 },
+        { p: thr * 0.4, r: 239, g: 68, b: 68 },
+        { p: thr * 0.65, r: 245, g: 158, b: 11 },
         { p: thr, r: 234, g: 179, b: 8 }
       ];
       var aboveStops = [
@@ -1371,7 +1487,7 @@
 
     function normalizeGiValue(raw) {
       var s = String(raw === null || raw === undefined ? '' : raw).toLowerCase().replace(/\s+/g, '');
-      if (!s) return '';
+      if (!s || s === 'auto') return '';
       if (/^\d+(?:\.\d+)?$/.test(s)) {
         var n = toNum(s, 0);
         return n <= 10 ? '낮음' : (n <= 19 ? '보통' : '높음');
@@ -1386,9 +1502,8 @@
       if (!obj || typeof obj !== 'object') return '';
       var aliases = [
         'giLevel', 'glycemicLoad', 'gi_level', 'glycemic_load',
-        'gl', 'glLevel', 'bloodSugar', 'bloodSugarLevel',
-        'blood_sugar', 'gi', 'giBadge', 'bloodSugarLoad',
-        '혈당', '혈당부담도'
+        'bloodSugar', 'blood_sugar', 'bloodSugarLevel', 'glLevel',
+        'gl', 'gi', '혈당', '혈당부담도', '혈당부하', '당지수'
       ];
       var i;
       for (i = 0; i < aliases.length; i++) {
@@ -1428,11 +1543,11 @@
       var fiber = Math.max(0, round1(toNum(src.fiber, 0)));
       var isLabel = Boolean(src.isNutritionLabel);
       var rawKcal = Math.max(0, Math.round(toNum(src.kcal, 0)));
-      var kcal = (isLabel && rawKcal > 0) ? rawKcal : calcStandardKcal(carb, protein, fat, fiber);
+      var kcal = (isLabel && rawKcal > 0) ? rawKcal : (rawKcal > 0 && src.kcalManual ? rawKcal : calcStandardKcal(carb, protein, fat, fiber));
       var gi = resolveGiLevel(extractRawGiValue(src), carb, fiber, giMode || settings.giMode);
       var out = {
         id: src.id ? String(src.id) : makeId('food'),
-        meal: normalizeMealKey(src.meal || fallbackMeal || 'breakfast'),
+        meal: normalizeMealKey(src.meal || fallbackMeal || quickMeal),
         name: String(src.name || '음식').replace(/^\s+|\s+$/g, ''),
         amount: String(src.amount || '1회분').replace(/^\s+|\s+$/g, ''),
         kcal: kcal,
@@ -1503,6 +1618,11 @@
             if (typeof ps.model === 'string' && ps.model) settings.model = ps.model;
             if (ps.giMode === 'hybrid' || ps.giMode === 'netcarb' || ps.giMode === 'ai') settings.giMode = ps.giMode;
             settings.lowerThresholdPct = Math.round(clamp(toNum(ps.lowerThresholdPct, 80), 1, 150));
+            if (typeof ps.quickPanelOpen === 'boolean') settings.quickPanelOpen = ps.quickPanelOpen;
+            if (typeof ps.quickAutoAddOnPaste === 'boolean') settings.quickAutoAddOnPaste = ps.quickAutoAddOnPaste;
+            if (ps.defaultQuickMode === 'paste' || ps.defaultQuickMode === 'api' || ps.defaultQuickMode === 'fav' || ps.defaultQuickMode === 'manual') {
+              settings.defaultQuickMode = ps.defaultQuickMode;
+            }
             settings.kcal = Math.max(1, toNum(ps.kcal !== undefined ? ps.kcal : ps.dailyKcal, 2000));
             settings.carb = Math.max(1, toNum(ps.carb !== undefined ? ps.carb : ps.dailyCarb, 200));
             settings.protein = Math.max(1, toNum(ps.protein !== undefined ? ps.protein : ps.dailyProtein, 135));
@@ -1515,6 +1635,9 @@
           }
         } catch (e) { settings = cloneObj(DEFAULT_SETTINGS); }
       }
+
+      quickPanelOpen = Boolean(settings.quickPanelOpen);
+      quickTab = settings.defaultQuickMode || 'paste';
 
       favs = [];
       var fRaw = safeStorageGet(STORAGE_FAVS_KEY);
@@ -1580,6 +1703,24 @@
     }
 
     function getDayItems(ds) { return (logs[ds] && logs[ds].length) ? logs[ds] : []; }
+    function addItemsInstant(dateStr, mealKey, rawItems, toastLabel) {
+      if (logsLoadError) { showToast('데이터 보호 모드가 켜져 추가가 차단되었습니다.'); return false; }
+      var prev = cloneObj(getDayItems(dateStr));
+      if (!logs[dateStr]) logs[dateStr] = [];
+      var i, added = 0;
+      for (i = 0; i < rawItems.length; i++) {
+        var it = normalizeFoodItem(rawItems[i], mealKey, settings.giMode);
+        it.meal = normalizeMealKey(mealKey);
+        logs[dateStr].push(it);
+        added += 1;
+      }
+      if (!added) return false;
+      saveLogs();
+      renderAll();
+      showToast(toastLabel || (MEAL_LABELS[mealKey] + '에 ' + added + '개 즉시 추가됨'), dateStr, prev);
+      return true;
+    }
+
     function computeTotals(items) {
       var t = { count: 0, kcal: 0, carb: 0, protein: 0, fat: 0, fiber: 0, netCarb: 0, giLow: 0, giMid: 0, giHigh: 0 };
       var i;
@@ -1612,7 +1753,69 @@
     }
 
     // =========================================================================
-    // 6. Render Views (Daily / Weekly / Monthly)
+    // 6. Quick Add Panel Sync & Rendering
+    // =========================================================================
+    function syncQuickPanelUI() {
+      var body = byId('quickPanelBody');
+      var cBtn = byId('quickCollapseBtn');
+      if (body) body.classList.toggle('hidden', !quickPanelOpen);
+      if (cBtn) cBtn.textContent = quickPanelOpen ? '접기 ▴' : '열기 ▾';
+
+      var mBtns = document.querySelectorAll('[data-qmeal]'), i;
+      for (i = 0; i < mBtns.length; i++) mBtns[i].classList.toggle('active', mBtns[i].getAttribute('data-qmeal') === quickMeal);
+
+      var tBtns = document.querySelectorAll('[data-quick-tab]');
+      for (i = 0; i < tBtns.length; i++) tBtns[i].classList.toggle('active', tBtns[i].getAttribute('data-quick-tab') === quickTab);
+
+      byId('qPanelPaste').classList.toggle('hidden', quickTab !== 'paste');
+      byId('qPanelApi').classList.toggle('hidden', quickTab !== 'api');
+      byId('qPanelFav').classList.toggle('hidden', quickTab !== 'fav');
+      byId('qPanelManual').classList.toggle('hidden', quickTab !== 'manual');
+      byId('quickAutoPasteChk').checked = Boolean(settings.quickAutoAddOnPaste);
+
+      var showPrev = (quickTab === 'paste' || quickTab === 'api') && previewItems.length > 0;
+      byId('previewSection').classList.toggle('hidden', !showPrev);
+
+      renderQuickFavStrip();
+      if (quickTab === 'fav') renderFavList('favInlineList', byId('favInlineSearch').value);
+    }
+
+    function renderQuickFavStrip() {
+      var strip = byId('quickFavStrip');
+      if (!strip) return;
+      if (!favs.length) { strip.classList.add('hidden'); strip.innerHTML = ''; return; }
+      strip.classList.remove('hidden');
+      var h = '', i;
+      for (i = 0; i < favs.length; i++) {
+        var fv = favs[i];
+        h += '<div class="fav-chip">';
+        h += '  <button type="button" class="fav-chip-add" data-qfav-instant="' + i + '" title="' + escapeHtml(MEAL_LABELS[quickMeal]) + '에 1회분 즉시 추가">★ ' + escapeHtml(fv.name) + '</button>';
+        h += '  <button type="button" class="fav-chip-gear" data-qfav-scale="' + i + '" title="분량 조절" aria-label="분량 조절">⚙</button>';
+        h += '</div>';
+      }
+      strip.innerHTML = h;
+    }
+
+    function focusQuickInput(mealKey) {
+      if (mealKey) quickMeal = normalizeMealKey(mealKey);
+      quickPanelOpen = true;
+      syncQuickPanelUI();
+      var panel = byId('quickAddPanel');
+      if (panel && panel.scrollIntoView) {
+        try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      }
+      setTimeout(function() {
+        var target = null;
+        if (quickTab === 'paste') target = byId('pasteJsonInput');
+        else if (quickTab === 'api') target = byId('apiPromptInput');
+        else if (quickTab === 'manual') target = byId('manName');
+        else if (quickTab === 'fav') target = byId('favInlineSearch');
+        if (target) target.focus();
+      }, 60);
+    }
+
+    // =========================================================================
+    // 7. Render Views (Daily / Weekly / Monthly)
     // =========================================================================
     function renderAll() {
       var tabs = document.querySelectorAll('[data-tab]'), i;
@@ -1673,6 +1876,7 @@
       byId('dailyBarsContainer').innerHTML = barHtml;
       byId('dailyMiniChips').innerHTML = chipsHtml;
 
+      syncQuickPanelUI();
       byId('emptyDayBar').classList.toggle('hidden', has);
 
       var mHtml = '', mi;
@@ -1690,7 +1894,7 @@
         mHtml += '      <div class="row-wrap" style="gap:5px;"><strong style="font-size:13px;">' + MEAL_ICONS[mealKey] + ' ' + MEAL_LABELS[mealKey] + '</strong><span class="pill" style="background:#f1f5f9;color:#475569;">' + mItems.length + '</span>' + (hint ? ('<span class="muted" style="font-size:10px;">' + hint + '</span>') : '') + '</div>';
         mHtml += '      <div class="muted text-xs tabular" style="margin-top:2px;">' + mt.kcal.toLocaleString() + ' kcal · 탄 ' + mt.carb + ' (순 ' + mt.netCarb + ') · 단 ' + mt.protein + ' · 지 ' + mt.fat + ' · 식이 ' + mt.fiber + 'g</div>';
         mHtml += '    </div>';
-        mHtml += '    <button type="button" class="btn btn-soft btn-sm" data-add-meal="' + mealKey + '">+ 이 끼니 추가</button>';
+        mHtml += '    <button type="button" class="btn btn-soft btn-sm" data-focus-meal="' + mealKey + '">+ 여기 기록</button>';
         mHtml += '  </div>';
 
         if (mItems.length === 0) {
@@ -1880,7 +2084,7 @@
     }
 
     // =========================================================================
-    // 7. Hybrid Input (API / Paste / Manual / Fav) + STEP 3 Preview
+    // 8. Parsing, Gemini API & Instant Add Logic
     // =========================================================================
     function buildGeminiPrompt(userText) {
       return [
@@ -1901,7 +2105,7 @@
         var arr = (typeof p.length === 'number') ? p : [p];
         var out = [], i;
         for (i = 0; i < arr.length; i++) {
-          if (arr[i] && typeof arr[i] === 'object') out.push(normalizeFoodItem(arr[i], byId('inputMealSelect').value, settings.giMode));
+          if (arr[i] && typeof arr[i] === 'object') out.push(normalizeFoodItem(arr[i], quickMeal, settings.giMode));
         }
         return out;
       } catch (e) { return []; }
@@ -1930,22 +2134,29 @@
       return [];
     }
 
-    function syncInputTabs() {
-      var btns = document.querySelectorAll('[data-input-tab]'), i;
-      for (i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-input-tab') === inputTab);
-      byId('panelApi').classList.toggle('hidden', inputTab !== 'api');
-      byId('panelPaste').classList.toggle('hidden', inputTab !== 'paste');
-      byId('panelManual').classList.toggle('hidden', inputTab !== 'manual');
-      byId('panelFavInline').classList.toggle('hidden', inputTab !== 'fav');
-      var showPrev = (inputTab === 'api' || inputTab === 'paste') && previewItems.length > 0;
-      byId('previewSection').classList.toggle('hidden', !showPrev);
-      if (inputTab === 'fav') renderFavList('favInlineList', byId('favInlineSearch').value);
+    function handlePasteInput(forceAuto) {
+      var raw = byId('pasteJsonInput').value;
+      var parsed = extractFoodItems(raw);
+      if (!parsed.length) {
+        if (!forceAuto) showToast('인식된 JSON 항목이 없습니다.');
+        return;
+      }
+      if (settings.quickAutoAddOnPaste || forceAuto) {
+        byId('pasteJsonInput').value = '';
+        previewItems = [];
+        renderPreview();
+        addItemsInstant(selectedDate, quickMeal, parsed, MEAL_LABELS[quickMeal] + '에 ' + parsed.length + '개 즉시 추가됨');
+      } else {
+        var i; for (i = 0; i < parsed.length; i++) parsed[i]._checked = true;
+        previewItems = parsed;
+        renderPreview();
+      }
     }
 
     function renderPreview() {
       var list = byId('previewList');
       byId('previewTitle').textContent = 'STEP 3 · 미리보기 (' + previewItems.length + '개)';
-      var showPrev = (inputTab === 'api' || inputTab === 'paste') && previewItems.length > 0;
+      var showPrev = (quickTab === 'paste' || quickTab === 'api') && previewItems.length > 0;
       byId('previewSection').classList.toggle('hidden', !showPrev);
       if (!previewItems.length) { list.innerHTML = ''; return; }
       var h = '', i;
@@ -1953,7 +2164,7 @@
         var it = previewItems[i], nc = getNetCarb(it);
         h += '<div class="kpi-box col" style="gap:5px;">';
         h += '  <div class="row-between" style="align-items:flex-start;">';
-        h += '    <label class="row" style="gap:6px;flex:1;min-width:0;cursor:pointer;"><input type="checkbox" style="width:16px;height:16px;accent-color:#0f9f78;" data-prev-check="' + i + '"' + (it._checked !== false ? ' checked' : '') + ' /><span class="text-sm font-extrabold">' + escapeHtml(it.name) + ' <span class="muted" style="font-weight:400;">' + escapeHtml(it.amount) + '</span></span></label>';
+        h += '    <label class="row" style="gap:6px;flex:1;min-width:0;cursor:pointer;"><input type="checkbox" style="width:15px;height:15px;accent-color:#0f9f78;" data-prev-check="' + i + '"' + (it._checked !== false ? ' checked' : '') + ' /><span class="text-sm font-extrabold">' + escapeHtml(it.name) + ' <span class="muted" style="font-weight:400;">' + escapeHtml(it.amount) + '</span></span></label>';
         h += '    <button type="button" class="mini-icon-btn" data-prev-del="' + i + '" aria-label="항목 삭제"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>';
         h += '  </div>';
         h += '  <div class="row-wrap text-xs tabular"><strong>' + it.kcal + ' kcal</strong><span>탄 ' + it.carb + 'g</span><span class="net-pill">순탄수 ' + nc + 'g</span><span>단 ' + it.protein + ' · 지 ' + it.fat + ' · 식이 ' + it.fiber + 'g</span></div>';
@@ -1967,18 +2178,31 @@
       list.innerHTML = h;
     }
 
-    function openInputModal(meal, tab) {
-      byId('inputMealSelect').value = meal || 'breakfast';
-      byId('inputDateDisplay').value = selectedDate;
-      inputTab = tab || 'api';
-      byId('apiErrBox').classList.add('hidden');
-      syncInputTabs();
-      renderPreview();
-      openModal('inputModal');
+    function loadPhotoFile(file) {
+      if (!file || !file.type || file.type.indexOf('image/') !== 0) return;
+      var fr = new FileReader();
+      fr.onload = function(ev) {
+        var img = new Image();
+        img.onload = function() {
+          var max = 1024, w = img.width, h = img.height;
+          if (w > max || h > max) { if (w >= h) { h = Math.round((h * max) / w); w = max; } else { w = Math.round((w * max) / h); h = max; } }
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          apiPhotoMime = 'image/jpeg';
+          apiPhotoDataUrl = cv.toDataURL('image/jpeg', 0.82);
+          byId('apiPhotoImg').src = apiPhotoDataUrl;
+          byId('apiPhotoWrap').classList.remove('hidden');
+          quickTab = 'api';
+          syncQuickPanelUI();
+          showToast('사진이 첨부되었습니다. 분석·추가 버튼을 누르세요.');
+        };
+        img.src = ev.target.result;
+      };
+      fr.readAsDataURL(file);
     }
 
     function buildModelFallbacks() {
-      var list = [settings.model, 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+      var list = [settings.model, 'gemini-3.8-flash', 'gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
       var uniq = [], i;
       for (i = 0; i < list.length; i++) { if (list[i] && uniq.indexOf(list[i]) === -1) uniq.push(list[i]); }
       return uniq;
@@ -2018,7 +2242,7 @@
     function runApiAnalysis() {
       if (isAnalyzing) return;
       var txt = byId('apiPromptInput').value.replace(/^\s+|\s+$/g, '');
-      if (!txt && !apiPhotoDataUrl) { showToast('음식 설명이나 사진을 입력해 주세요.'); return; }
+      if (!txt && !apiPhotoDataUrl) { showToast('음식 이름이나 사진을 입력해 주세요.'); return; }
       if (!settings.apiKey) {
         byId('apiErrBox').classList.remove('hidden');
         byId('apiErrText').textContent = '설정에서 Gemini API 키를 입력하거나 복붙 탭을 이용해 주세요.';
@@ -2035,30 +2259,71 @@
       }
       callGeminiFallback(buildModelFallbacks(), 0, parts,
         function(raw, usedModel) {
-          isAnalyzing = false; btn.textContent = '⚡ 분석 후 미리보기'; btn.disabled = false;
+          isAnalyzing = false; btn.textContent = '분석·추가'; btn.disabled = false;
           var parsed = extractFoodItems(raw);
           if (!parsed.length) {
             byId('apiErrBox').classList.remove('hidden');
             byId('apiErrText').textContent = 'JSON 응답을 추출하지 못했습니다. 복붙 탭을 이용해 보세요.';
             return;
           }
-          var i; for (i = 0; i < parsed.length; i++) parsed[i]._checked = true;
-          previewItems = parsed;
-          renderPreview();
-          showToast(parsed.length + '개 항목 분석 완료' + (usedModel !== settings.model ? (' (' + usedModel + ')') : ''));
+          byId('apiPromptInput').value = '';
+          apiPhotoDataUrl = '';
+          byId('apiPhotoImg').src = '';
+          byId('apiPhotoWrap').classList.add('hidden');
+          byId('apiPhotoFile').value = '';
+          addItemsInstant(selectedDate, quickMeal, parsed, MEAL_LABELS[quickMeal] + '에 ' + parsed.length + '개 분석·추가됨' + (usedModel !== settings.model ? (' (' + usedModel + ')') : ''));
         },
         function(errMsg) {
-          isAnalyzing = false; btn.textContent = '⚡ 분석 후 미리보기'; btn.disabled = false;
+          isAnalyzing = false; btn.textContent = '분석·추가'; btn.disabled = false;
           byId('apiErrBox').classList.remove('hidden');
           byId('apiErrText').textContent = errMsg;
         }
       );
     }
 
+    function submitManualQuick() {
+      var nm = byId('manName').value.replace(/^\s+|\s+$/g, '');
+      if (!nm) { showToast('음식명을 입력해 주세요.'); byId('manName').focus(); return; }
+      var rawKcal = toNum(byId('manKcal').value, 0);
+      var carb = toNum(byId('manCarb').value, 0);
+      var protein = toNum(byId('manProtein').value, 0);
+      var fat = toNum(byId('manFat').value, 0);
+      var fiber = toNum(byId('manFiber').value, 0);
+      var giSel = byId('manGi').value;
+      var item = {
+        meal: quickMeal,
+        name: nm,
+        amount: byId('manAmount').value.replace(/^\s+|\s+$/g, '') || '1회분',
+        kcal: rawKcal > 0 ? rawKcal : calcStandardKcal(carb, protein, fat, fiber),
+        kcalManual: rawKcal > 0,
+        carb: carb,
+        protein: protein,
+        fat: fat,
+        fiber: fiber,
+        giLevel: giSel === 'auto' ? '' : giSel,
+        isNutritionLabel: byId('manIsLabel').checked,
+        tip: byId('manTip').value.replace(/^\s+|\s+$/g, '')
+      };
+      byId('manName').value = '';
+      byId('manAmount').value = '';
+      byId('manCarb').value = '';
+      byId('manProtein').value = '';
+      byId('manFat').value = '';
+      byId('manFiber').value = '';
+      byId('manKcal').value = '';
+      byId('manTip').value = '';
+      byId('manIsLabel').checked = false;
+      byId('manGi').value = 'auto';
+      updateNetBadge('manCarb', 'manFiber', 'manNetBadge');
+      addItemsInstant(selectedDate, quickMeal, [item], MEAL_LABELS[quickMeal] + '에 "' + nm + '" 즉시 추가됨');
+      byId('manName').focus();
+    }
+
     function renderFavList(containerId, query) {
       var box = byId(containerId);
+      if (!box) return;
       var q = String(query || '').replace(/^\s+|\s+$/g, '').toLowerCase();
-      if (!favs.length) { box.innerHTML = '<div class="muted text-sm" style="text-align:center;padding:14px 0;">저장된 즐겨찾기가 없습니다.</div>'; return; }
+      if (!favs.length) { box.innerHTML = '<div class="muted text-sm" style="text-align:center;padding:12px 0;">저장된 즐겨찾기가 없습니다.</div>'; return; }
       var h = '', i, shown = 0;
       for (i = 0; i < favs.length; i++) {
         var fv = favs[i];
@@ -2078,13 +2343,13 @@
           var mv = mults[mi];
           h += '<button type="button" class="filter-chip' + (st.mode === 'mult' && Math.abs(toNum(st.value, 1) - mv) < 0.001 ? ' active' : '') + '" data-fav-mult="' + escapeHtml(fv.id) + '" data-mult="' + mv + '">' + mv + 'x</button>';
         }
-        if (fv.baseGrams > 0) h += '<input type="number" min="1" step="1" class="field-input tabular" style="width:72px;padding:3px 6px;font-size:11px;" value="' + (st.mode === 'gram' ? st.value : '') + '" placeholder="g/ml" data-fav-gram="' + escapeHtml(fv.id) + '" />';
+        if (fv.baseGrams > 0) h += '<input type="number" min="1" step="1" class="field-input tabular" style="width:70px;padding:3px 6px;font-size:11px;" value="' + (st.mode === 'gram' ? st.value : '') + '" placeholder="g/ml" data-fav-gram="' + escapeHtml(fv.id) + '" />';
         h += '  </div>';
-        h += '  <div class="row-between"><div class="row-wrap text-xs tabular"><strong>' + sk + 'kcal</strong><span>탄 ' + sc + '</span><span class="net-pill">순탄수 ' + sn + 'g</span><span>단 ' + sp + ' · 지 ' + sf + ' · 식 ' + sfb + '</span></div><button type="button" class="btn btn-primary btn-sm" data-fav-add="' + i + '">추가</button></div>';
+        h += '  <div class="row-between"><div class="row-wrap text-xs tabular"><strong>' + sk + 'kcal</strong><span>탄 ' + sc + '</span><span class="net-pill">순탄수 ' + sn + 'g</span><span>단 ' + sp + ' · 지 ' + sf + ' · 식 ' + sfb + '</span></div><button type="button" class="btn btn-primary btn-sm" data-fav-add="' + i + '">바로 추가</button></div>';
         if (fv.tip) h += '  <div class="food-tip" style="margin-top:0;">' + SVG_BULB + '<span>' + escapeHtml(fv.tip) + '</span></div>';
         h += '</div>';
       }
-      box.innerHTML = shown > 0 ? h : '<div class="muted text-sm" style="text-align:center;padding:12px 0;">검색 결과가 없습니다.</div>';
+      box.innerHTML = shown > 0 ? h : '<div class="muted text-sm" style="text-align:center;padding:10px 0;">검색 결과가 없습니다.</div>';
     }
 
     function openEditModal(logId) {
@@ -2113,7 +2378,7 @@
 
     function updateNetBadge(carbId, fiberId, badgeId) {
       var nc = Math.max(0, round1(toNum(byId(carbId).value, 0) - toNum(byId(fiberId).value, 0)));
-      byId(badgeId).textContent = '순탄수 ' + nc + 'g';
+      byId(badgeId).textContent = (badgeId === 'manNetBadge') ? ('순 ' + nc) : ('순탄수 ' + nc + 'g');
     }
 
     function loadSampleDay() {
@@ -2124,12 +2389,7 @@
         { meal: 'snack', name: '치아씨드', amount: '1큰술 (약 15g)', kcal: 68, carb: 6.3, protein: 2.6, fat: 4.7, fiber: 5.1, giLevel: '낮음', isNutritionLabel: false, tip: '식이섬유가 매우 풍부해 혈당 상승을 억제하고 포만감을 오래 유지해 줍니다.' },
         { meal: 'dinner', name: '한트바커 페퍼 그릴 닭가슴살', amount: '1개 (140g)', kcal: 147, carb: 4.2, protein: 29.4, fat: 1.1, fiber: 0, giLevel: '낮음', isNutritionLabel: true, tip: '1개당 단백질이 29.4g으로 풍부하고 탄수화물·지방이 낮아 혈당 관리에 유리합니다.' }
       ];
-      if (!logs[selectedDate]) logs[selectedDate] = [];
-      var i;
-      for (i = 0; i < samples.length; i++) logs[selectedDate].push(normalizeFoodItem(samples[i], samples[i].meal, settings.giMode));
-      saveLogs();
-      renderAll();
-      showToast('샘플 식단 5개 항목이 추가되었습니다.');
+      addItemsInstant(selectedDate, 'lunch', samples, '샘플 식단 5개 항목이 추가되었습니다.');
     }
 
     function openSettingsModal() {
@@ -2143,6 +2403,8 @@
       byId('setDinnerFiber').value = settings.dinnerFiber;
       byId('setSnackCarb').value = settings.snackCarb;
       byId('setSnackFiber').value = settings.snackFiber;
+      byId('setQuickOpen').checked = Boolean(settings.quickPanelOpen);
+      byId('setAutoPaste').checked = Boolean(settings.quickAutoAddOnPaste);
       byId('setGiMode').value = settings.giMode;
       byId('setModel').value = settings.model;
       byId('setApiKey').value = settings.apiKey || '';
@@ -2150,7 +2412,7 @@
     }
 
     // =========================================================================
-    // 8. Events & Safe Initialization
+    // 9. Events & Initialization
     // =========================================================================
     function bindEvents() {
       byId('errorDiagCloseBtn').onclick = function() { byId('errorDiagBanner').classList.add('hidden'); };
@@ -2158,7 +2420,22 @@
       byId('logsErrSettingsBtn').onclick = openSettingsModal;
       byId('copyRawLogsBtn').onclick = function() { copyTextFallback(logsRawBackup, '원본 JSON 복사 완료'); };
 
-      byId('openFavBtn').onclick = function() { byId('favSearchInput').value = ''; renderFavList('favModalList', ''); openModal('favModal'); };
+      byId('toastUndoBtn').onclick = function() {
+        if (!undoSnapshot) return;
+        logs[undoSnapshot.date] = undoSnapshot.items;
+        saveLogs();
+        undoSnapshot = null;
+        byId('toastEl').classList.add('hidden');
+        renderAll();
+        showToast('실행 취소되었습니다.');
+      };
+
+      byId('openFavBtn').onclick = function() {
+        byId('favTargetMeal').value = quickMeal;
+        byId('favSearchInput').value = '';
+        renderFavList('favModalList', '');
+        openModal('favModal');
+      };
       byId('openBackupShortcutBtn').onclick = openSettingsModal;
       byId('openSettingsBtn').onclick = openSettingsModal;
 
@@ -2171,81 +2448,84 @@
       };
       byId('nativeDatePicker').onchange = function() { if (this.value) { selectedDate = this.value; renderAll(); } };
 
-      byId('openInputModalBtn').onclick = function() { openInputModal('breakfast', 'api'); };
-      byId('emptyAddBtn').onclick = function() { openInputModal('breakfast', 'api'); };
+      byId('quickCollapseBtn').onclick = function() { quickPanelOpen = !quickPanelOpen; syncQuickPanelUI(); };
+      byId('quickAutoPasteChk').onchange = function() { settings.quickAutoAddOnPaste = this.checked; saveSettings(); };
+
       byId('loadSampleBtn').onclick = loadSampleDay;
 
+      // Paste Mode: auto-add on paste + Ctrl+Enter
+      byId('copyGeminiPromptBtn').onclick = function() { copyTextFallback(buildGeminiPrompt(''), '프롬프트 복사 완료'); };
+      byId('clearPasteBtn').onclick = function() { byId('pasteJsonInput').value = ''; previewItems = []; renderPreview(); };
+      byId('parsePreviewBtn').onclick = function() { handlePasteInput(false); };
+      byId('pasteJsonInput').addEventListener('paste', function() {
+        if (!settings.quickAutoAddOnPaste) return;
+        setTimeout(function() { handlePasteInput(true); }, 30);
+      });
+      byId('pasteJsonInput').addEventListener('keydown', function(ev) {
+        if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'Enter' || ev.keyCode === 13)) {
+          ev.preventDefault();
+          handlePasteInput(true);
+        }
+      });
+
+      // API Mode: Enter, Photo File, Clipboard Image Paste, Drag & Drop
       byId('apiPhotoBtn').onclick = function() { byId('apiPhotoFile').click(); };
       byId('apiPhotoFile').onchange = function() {
         var f = this.files && this.files[0];
-        if (!f) return;
-        var fr = new FileReader();
-        fr.onload = function(ev) {
-          var img = new Image();
-          img.onload = function() {
-            var max = 1024, w = img.width, h = img.height;
-            if (w > max || h > max) { if (w >= h) { h = Math.round((h * max) / w); w = max; } else { w = Math.round((w * max) / h); h = max; } }
-            var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-            cv.getContext('2d').drawImage(img, 0, 0, w, h);
-            apiPhotoMime = 'image/jpeg';
-            apiPhotoDataUrl = cv.toDataURL('image/jpeg', 0.82);
-            byId('apiPhotoImg').src = apiPhotoDataUrl;
-            byId('apiPhotoWrap').classList.remove('hidden');
-          };
-          img.src = ev.target.result;
-        };
-        fr.readAsDataURL(f);
+        if (f) loadPhotoFile(f);
       };
-      byId('apiPhotoRemoveBtn').onclick = function() { apiPhotoDataUrl = ''; byId('apiPhotoImg').src = ''; byId('apiPhotoWrap').classList.add('hidden'); byId('apiPhotoFile').value = ''; };
+      byId('apiPhotoRemoveBtn').onclick = function() {
+        apiPhotoDataUrl = ''; byId('apiPhotoImg').src = '';
+        byId('apiPhotoWrap').classList.add('hidden'); byId('apiPhotoFile').value = '';
+      };
       byId('apiAnalyzeBtn').onclick = runApiAnalysis;
-
-      byId('copyGeminiPromptBtn').onclick = function() { copyTextFallback(buildGeminiPrompt(''), '프롬프트 복사 완료'); };
-      byId('clearPasteBtn').onclick = function() { byId('pasteJsonInput').value = ''; previewItems = []; renderPreview(); };
-      byId('parsePreviewBtn').onclick = function() {
-        var parsed = extractFoodItems(byId('pasteJsonInput').value);
-        if (!parsed.length) { showToast('인식된 JSON 항목이 없습니다.'); return; }
-        var i; for (i = 0; i < parsed.length; i++) parsed[i]._checked = true;
-        previewItems = parsed; renderPreview();
-      };
-      byId('previewClearBtn').onclick = function() { previewItems = []; renderPreview(); };
-      byId('commitPreviewBtn').onclick = function() {
-        var td = byId('inputDateDisplay').value || selectedDate;
-        var tm = byId('inputMealSelect').value || 'breakfast';
-        if (!logs[td]) logs[td] = [];
-        var cnt = 0, i;
-        for (i = 0; i < previewItems.length; i++) {
-          if (previewItems[i]._checked !== false) {
-            var it = normalizeFoodItem(previewItems[i], tm, settings.giMode);
-            it.meal = tm; logs[td].push(it); cnt += 1;
+      byId('apiPromptInput').addEventListener('keydown', function(ev) {
+        if (ev.key === 'Enter' || ev.keyCode === 13) { ev.preventDefault(); runApiAnalysis(); }
+      });
+      var qPanel = byId('quickAddPanel');
+      qPanel.addEventListener('dragover', function(ev) { ev.preventDefault(); qPanel.classList.add('drop-active'); });
+      qPanel.addEventListener('dragleave', function() { qPanel.classList.remove('drop-active'); });
+      qPanel.addEventListener('drop', function(ev) {
+        ev.preventDefault(); qPanel.classList.remove('drop-active');
+        var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f) loadPhotoFile(f);
+      });
+      qPanel.addEventListener('paste', function(ev) {
+        var items = ev.clipboardData && ev.clipboardData.items;
+        if (!items) return;
+        var i;
+        for (i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.indexOf('image/') === 0) {
+            loadPhotoFile(items[i].getAsFile());
+            break;
           }
         }
-        if (!cnt) { showToast('선택된 항목이 없습니다.'); return; }
-        selectedDate = td;
-        saveLogs(); previewItems = []; byId('pasteJsonInput').value = ''; renderPreview();
-        closeModal('inputModal'); renderAll(); showToast(cnt + '개 항목 등록 완료');
+      });
+
+      // Preview Commit
+      byId('previewClearBtn').onclick = function() { previewItems = []; renderPreview(); };
+      byId('commitPreviewBtn').onclick = function() {
+        var chosen = [], i;
+        for (i = 0; i < previewItems.length; i++) {
+          if (previewItems[i]._checked !== false) chosen.push(previewItems[i]);
+        }
+        if (!chosen.length) { showToast('선택된 항목이 없습니다.'); return; }
+        previewItems = []; byId('pasteJsonInput').value = ''; renderPreview();
+        addItemsInstant(selectedDate, quickMeal, chosen, MEAL_LABELS[quickMeal] + '에 ' + chosen.length + '개 등록 완료');
       };
 
+      // Manual Rapid Entry: live net-carb + Enter submits immediately
       byId('manCarb').oninput = function() { updateNetBadge('manCarb', 'manFiber', 'manNetBadge'); };
       byId('manFiber').oninput = function() { updateNetBadge('manCarb', 'manFiber', 'manNetBadge'); };
-      byId('manCalcKcalBtn').onclick = function() { byId('manKcal').value = calcStandardKcal(byId('manCarb').value, byId('manProtein').value, byId('manFat').value, byId('manFiber').value); };
-      byId('manSubmitBtn').onclick = function() {
-        var nm = byId('manName').value.replace(/^\s+|\s+$/g, '');
-        if (!nm) { showToast('음식명을 입력해 주세요.'); return; }
-        var td = byId('inputDateDisplay').value || selectedDate;
-        var tm = byId('inputMealSelect').value || 'breakfast';
-        if (!logs[td]) logs[td] = [];
-        logs[td].push(normalizeFoodItem({
-          meal: tm, name: nm, amount: byId('manAmount').value.replace(/^\s+|\s+$/g, '') || '1회분',
-          kcal: toNum(byId('manKcal').value, 0), carb: toNum(byId('manCarb').value, 0),
-          protein: toNum(byId('manProtein').value, 0), fat: toNum(byId('manFat').value, 0),
-          fiber: toNum(byId('manFiber').value, 0), giLevel: byId('manGi').value,
-          isNutritionLabel: byId('manIsLabel').checked, tip: byId('manTip').value.replace(/^\s+|\s+$/g, '')
-        }, tm, settings.giMode));
-        selectedDate = td; saveLogs();
-        byId('manName').value = ''; byId('manAmount').value = ''; byId('manTip').value = '';
-        closeModal('inputModal'); renderAll(); showToast('추가되었습니다.');
-      };
+      byId('manSubmitBtn').onclick = submitManualQuick;
+      var manIds = ['manName', 'manAmount', 'manCarb', 'manProtein', 'manFat', 'manFiber', 'manKcal', 'manTip'], mi;
+      for (mi = 0; mi < manIds.length; mi++) {
+        byId(manIds[mi]).addEventListener('keydown', function(ev) {
+          if (ev.key === 'Enter' || ev.keyCode === 13) { ev.preventDefault(); submitManualQuick(); }
+        });
+      }
 
+      // Edit Modal
       byId('editCarb').oninput = function() { updateNetBadge('editCarb', 'editFiber', 'editNetBadge'); };
       byId('editFiber').oninput = function() { updateNetBadge('editCarb', 'editFiber', 'editNetBadge'); };
       byId('editCalcKcalBtn').onclick = function() { byId('editKcal').value = calcStandardKcal(byId('editCarb').value, byId('editProtein').value, byId('editFat').value, byId('editFiber').value); };
@@ -2256,7 +2536,7 @@
         var obj = normalizeFoodItem({
           id: editingLogId, meal: byId('editMeal').value, name: nm,
           amount: byId('editAmount').value.replace(/^\s+|\s+$/g, '') || '1회분',
-          kcal: toNum(byId('editKcal').value, 0), carb: toNum(byId('editCarb').value, 0),
+          kcal: toNum(byId('editKcal').value, 0), kcalManual: true, carb: toNum(byId('editCarb').value, 0),
           protein: toNum(byId('editProtein').value, 0), fat: toNum(byId('editFat').value, 0),
           fiber: toNum(byId('editFiber').value, 0), giLevel: byId('editGi').value,
           isNutritionLabel: byId('editIsLabel').checked, tip: byId('editTip').value.replace(/^\s+|\s+$/g, '')
@@ -2273,9 +2553,11 @@
         selectedDate = td; saveLogs(); closeModal('editModal'); renderAll(); showToast('수정되었습니다.');
       };
       byId('editDeleteBtn').onclick = function() {
+        var prev = cloneObj(getDayItems(editingOrigDate));
         var arr = getDayItems(editingOrigDate), kept = [], i;
         for (i = 0; i < arr.length; i++) { if (arr[i].id !== editingLogId) kept.push(arr[i]); }
-        logs[editingOrigDate] = kept; saveLogs(); closeModal('editModal'); renderAll(); showToast('삭제되었습니다.');
+        logs[editingOrigDate] = kept; saveLogs(); closeModal('editModal'); renderAll();
+        showToast('삭제되었습니다.', editingOrigDate, prev);
       };
 
       byId('favSearchInput').oninput = function() { renderFavList('favModalList', this.value); };
@@ -2297,9 +2579,12 @@
         settings.dinnerFiber = Math.max(0, toNum(byId('setDinnerFiber').value, 7));
         settings.snackCarb = Math.max(0, toNum(byId('setSnackCarb').value, 15));
         settings.snackFiber = Math.max(0, toNum(byId('setSnackFiber').value, 3));
+        settings.quickPanelOpen = byId('setQuickOpen').checked;
+        settings.quickAutoAddOnPaste = byId('setAutoPaste').checked;
         settings.giMode = byId('setGiMode').value || 'hybrid';
         settings.model = byId('setModel').value || 'gemini-3.8-flash';
         settings.apiKey = byId('setApiKey').value.replace(/^\s+|\s+$/g, '');
+        quickPanelOpen = settings.quickPanelOpen;
         saveSettings(); closeModal('settingsModal'); renderAll(); showToast('설정이 저장되었습니다.');
       };
 
@@ -2347,7 +2632,7 @@
 
       document.addEventListener('keydown', function(ev) {
         if (ev.key === 'Escape' || ev.keyCode === 27) {
-          var ms = ['inputModal', 'editModal', 'favModal', 'settingsModal'], i;
+          var ms = ['editModal', 'favModal', 'settingsModal'], i;
           for (i = 0; i < ms.length; i++) closeModal(ms[i]);
         }
       });
@@ -2358,13 +2643,27 @@
           if (t.hasAttribute && t.hasAttribute('data-close-modal')) { closeModal(t.getAttribute('data-close-modal')); return; }
           if (t.classList && t.classList.contains('modal-backdrop') && ev.target === t) { t.classList.add('hidden'); return; }
           if (t.hasAttribute && t.hasAttribute('data-tab')) { activeTab = t.getAttribute('data-tab'); if (activeTab === 'weekly' && !weeklyAnchorDate) weeklyAnchorDate = selectedDate; renderAll(); return; }
-          if (t.hasAttribute && t.hasAttribute('data-input-tab')) { inputTab = t.getAttribute('data-input-tab'); syncInputTabs(); return; }
-          if (t.hasAttribute && t.hasAttribute('data-add-meal')) { openInputModal(t.getAttribute('data-add-meal'), 'api'); return; }
+          if (t.hasAttribute && t.hasAttribute('data-qmeal')) { quickMeal = t.getAttribute('data-qmeal'); syncQuickPanelUI(); return; }
+          if (t.hasAttribute && t.hasAttribute('data-quick-tab')) { quickTab = t.getAttribute('data-quick-tab'); settings.defaultQuickMode = quickTab; saveSettings(); syncQuickPanelUI(); return; }
+          if (t.hasAttribute && t.hasAttribute('data-focus-meal')) { focusQuickInput(t.getAttribute('data-focus-meal')); return; }
+          if (t.hasAttribute && t.hasAttribute('data-qfav-instant')) {
+            var qfi = parseInt(t.getAttribute('data-qfav-instant'), 10);
+            if (!isNaN(qfi) && favs[qfi]) addItemsInstant(selectedDate, quickMeal, [favs[qfi]], MEAL_LABELS[quickMeal] + '에 "' + favs[qfi].name + '" 즉시 추가됨');
+            return;
+          }
+          if (t.hasAttribute && t.hasAttribute('data-qfav-scale')) {
+            var qfs = parseInt(t.getAttribute('data-qfav-scale'), 10);
+            byId('favTargetMeal').value = quickMeal;
+            byId('favSearchInput').value = (!isNaN(qfs) && favs[qfs]) ? favs[qfs].name : '';
+            renderFavList('favModalList', byId('favSearchInput').value);
+            openModal('favModal');
+            return;
+          }
           if (t.hasAttribute && t.hasAttribute('data-edit-log')) { openEditModal(t.getAttribute('data-edit-log')); return; }
           if (t.hasAttribute && t.hasAttribute('data-del-log')) {
-            var did = t.getAttribute('data-del-log'), da = getDayItems(selectedDate), dk2 = [], di;
+            var did = t.getAttribute('data-del-log'), prevDel = cloneObj(getDayItems(selectedDate)), da = getDayItems(selectedDate), dk2 = [], di;
             for (di = 0; di < da.length; di++) { if (da[di].id !== did) dk2.push(da[di]); }
-            logs[selectedDate] = dk2; saveLogs(); renderDaily(); showToast('삭제되었습니다.'); return;
+            logs[selectedDate] = dk2; saveLogs(); renderDaily(); showToast('삭제되었습니다.', selectedDate, prevDel); return;
           }
           if (t.hasAttribute && t.hasAttribute('data-toggle-fav')) {
             var fid = t.getAttribute('data-toggle-fav'), fa = getDayItems(selectedDate), fi;
@@ -2405,21 +2704,19 @@
             var fai = parseInt(t.getAttribute('data-fav-add'), 10);
             if (!isNaN(fai) && favs[fai]) {
               var fv = favs[fai];
-              var inInput = !byId('inputModal').classList.contains('hidden');
-              var tm = inInput ? byId('inputMealSelect').value : byId('favTargetMeal').value;
-              var td = inInput ? (byId('inputDateDisplay').value || selectedDate) : selectedDate;
+              var inFavModal = !byId('favModal').classList.contains('hidden');
+              var tm = inFavModal ? byId('favTargetMeal').value : quickMeal;
               var st = favPortions[fv.id] || { mode: 'mult', value: 1 };
               var rt = (st.mode === 'gram' && fv.baseGrams > 0) ? Math.max(0.05, toNum(st.value, fv.baseGrams) / fv.baseGrams) : Math.max(0.05, toNum(st.value, 1));
               var amt = st.mode === 'gram' ? (round1(st.value) + 'g/ml') : (rt === 1 ? fv.amount : (fv.amount + ' × ' + round1(rt)));
-              if (!logs[td]) logs[td] = [];
-              logs[td].push(normalizeFoodItem({
+              if (inFavModal) closeModal('favModal');
+              addItemsInstant(selectedDate, tm, [{
                 meal: tm, name: fv.name, amount: amt,
-                kcal: Math.round(fv.kcal * rt), carb: round1(fv.carb * rt),
-                protein: round1(fv.protein * rt), fat: round1(fv.fat * rt), fiber: round1(fv.fiber * rt),
+                kcal: Math.round(fv.kcal * rt), kcalManual: fv.isNutritionLabel,
+                carb: round1(fv.carb * rt), protein: round1(fv.protein * rt),
+                fat: round1(fv.fat * rt), fiber: round1(fv.fiber * rt),
                 giLevel: fv.giLevel, isNutritionLabel: fv.isNutritionLabel, tip: fv.tip
-              }, tm, settings.giMode));
-              selectedDate = td; saveLogs();
-              closeModal('favModal'); closeModal('inputModal'); renderAll(); showToast(fv.name + ' 추가됨');
+              }], MEAL_LABELS[tm] + '에 "' + fv.name + '" 추가됨');
             }
             return;
           }
@@ -2457,6 +2754,7 @@
       monthlyYear = td.getFullYear();
       monthlyMonth = td.getMonth();
       monthlySelectedDate = selectedDate;
+      quickMeal = detectMealByTime();
       loadAllData();
       bindEvents();
       renderAll();
