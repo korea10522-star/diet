@@ -251,16 +251,34 @@
     .ring-pct { font-size: 10px; font-weight: 800; margin-top: 1px; }
 
     .bar-track {
+      position: relative;
       width: 100%;
       height: 6px;
       border-radius: 999px;
       background: #e2e8f0;
-      overflow: hidden;
+      overflow: visible;
     }
     .bar-fill {
       height: 100%;
       border-radius: 999px;
       transition: width 0.2s ease;
+    }
+    .bar-tick {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: #0f172a;
+      border-radius: 1px;
+      opacity: 0.65;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .bar-tick-label {
+      font-size: 9px;
+      color: #475569;
+      font-weight: 700;
+      margin-left: 3px;
     }
     .mini-chips-5 {
       display: grid;
@@ -951,22 +969,9 @@
               <input id="setFiber" class="field-input tabular" type="number" min="1" />
             </div>
           </div>
-        </div>
-
-        <div class="form-grid-2">
-          <div>
-            <label class="form-label" for="setDinnerCarb">저녁 탄수 / 식이 권장</label>
-            <div class="row" style="gap:4px;">
-              <input id="setDinnerCarb" class="field-input tabular" type="number" min="0" placeholder="탄수" />
-              <input id="setDinnerFiber" class="field-input tabular" type="number" min="0" placeholder="식이" />
-            </div>
-          </div>
-          <div>
-            <label class="form-label" for="setSnackCarb">간식 탄수 / 식이 권장</label>
-            <div class="row" style="gap:4px;">
-              <input id="setSnackCarb" class="field-input tabular" type="number" min="0" placeholder="탄수" />
-              <input id="setSnackFiber" class="field-input tabular" type="number" min="0" placeholder="식이" />
-            </div>
+          <div style="margin-top:6px;">
+            <label class="form-label" for="setLowerThreshold">단백질·식이섬유 달성 기준 (%) <span class="muted" style="font-size:10px;">기본 80% (1~150)</span></label>
+            <input id="setLowerThreshold" class="field-input tabular" type="number" min="1" max="150" step="1" value="80" />
           </div>
         </div>
 
@@ -985,6 +990,7 @@
               <option value="gemini-3.8-flash">gemini-3.8-flash</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
               <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-1.5-flash">gemini-1.5-flash</option>
             </select>
           </div>
         </div>
@@ -1015,10 +1021,10 @@
           <summary><span>판정 기준 및 색상 안내</span><span class="muted">▾</span></summary>
           <div class="col" style="gap:6px;line-height:1.45;">
             <div>
-              <strong>5대 지표 엄격 100% 기준</strong>
+              <strong>5대 지표 달성 기준</strong>
               <ul class="guide-list">
                 <li><strong>상한 (총열량·탄수·지방, ≤100%):</strong> 낮을수록 초록(<code>#059669</code>), 100% 이상 빨강(<code>#ef4444 → #b91c1c</code>). <code>이내 / 100% 도달 / 초과</code></li>
-                <li><strong>하한 (단백질·식이섬유, ≥100%):</strong> 낮을수록 빨강(<code>#b91c1c</code>), 100% 이상 초록(<code>#10b981 → #047857</code>). <code>미달 / 달성</code></li>
+                <li><strong>하한 (단백질·식이섬유, 기본 ≥80%):</strong> 기준 미만은 진한 빨강~앰버/옐로(<code>#b91c1c → #eab308</code>), 기준 이상은 에메랄드 초록(<code>#22c55e → #047857</code>). <code>미달 / 달성</code></li>
                 <li><strong>순탄수:</strong> <code>탄수화물 − 식이섬유</code>, 탄수화물 옆에만 보조 표기 (달성률 제외)</li>
               </ul>
             </div>
@@ -1026,7 +1032,7 @@
               <strong>혈당 부담도 (giMode)</strong>
               <ul class="guide-list">
                 <li><strong>hybrid:</strong> 순탄수 10g 이하 자동 <code>낮음</code>, 그 외 입력값 우선</li>
-                <li><strong>netcarb:</strong> ≤10g 낮음 / ≤25g 보통 / &gt;25g 높음</li>
+                <li><strong>netcarb:</strong> ≤10g 낮음 / ≤22g 보통 / &gt;22g 높음</li>
                 <li><strong>ai:</strong> 입력값 그대로 사용</li>
               </ul>
             </div>
@@ -1046,6 +1052,7 @@
     var STORAGE_LOGS_KEY = 'blood_sugar_diet_logs_v1';
     var STORAGE_SETTINGS_KEY = 'blood_sugar_diet_settings_v1';
     var STORAGE_FAVS_KEY = 'blood_sugar_diet_favs_v1';
+    var EPS = 0.0001;
     var MEAL_KEYS = ['breakfast', 'lunch', 'dinner', 'snack'];
     var MEAL_LABELS = { breakfast: '아침', lunch: '점심', dinner: '저녁', snack: '간식' };
     var MEAL_ICONS = { breakfast: '🌅', lunch: '☀️', dinner: '🌙', snack: '🍎' };
@@ -1068,10 +1075,9 @@
     ];
     var LOWER_STOPS = [
       { p: 0, r: 185, g: 28, b: 28 },
-      { p: 25, r: 239, g: 68, b: 68 },
-      { p: 50, r: 245, g: 158, b: 11 },
-      { p: 75, r: 132, g: 204, b: 22 },
-      { p: 90, r: 34, g: 197, b: 94 },
+      { p: 30, r: 220, g: 38, b: 38 },
+      { p: 55, r: 239, g: 68, b: 68 },
+      { p: 78, r: 245, g: 158, b: 11 },
       { p: 100, r: 16, g: 185, b: 129 },
       { p: 120, r: 4, g: 120, b: 87 }
     ];
@@ -1079,6 +1085,7 @@
       apiKey: '',
       model: 'gemini-3.8-flash',
       giMode: 'hybrid',
+      lowerThresholdPct: 80,
       kcal: 2000,
       carb: 200,
       protein: 135,
@@ -1212,12 +1219,14 @@
     // =========================================================================
     function getEffectiveGoals(s) {
       var c = s || settings;
+      var thr = Math.round(clamp(toNum(c.lowerThresholdPct, 80), 1, 150));
       return {
         kcal: Math.max(1, toNum(c.kcal, 2000)),
         carb: Math.max(1, toNum(c.carb, 200)),
         protein: Math.max(1, toNum(c.protein, 135)),
         fat: Math.max(1, toNum(c.fat, 73)),
-        fiber: Math.max(1, toNum(c.fiber, 25))
+        fiber: Math.max(1, toNum(c.fiber, 25)),
+        lowerThresholdPct: thr
       };
     }
 
@@ -1257,36 +1266,62 @@
       };
     }
 
-    function getUpperRampColor(pct) { return rgbToDerivedColors(interpolateStops(Math.max(0, toNum(pct, 0)), UPPER_STOPS)); }
-    function getLowerRampColor(pct) { return rgbToDerivedColors(interpolateStops(Math.max(0, toNum(pct, 0)), LOWER_STOPS)); }
+    function getUpperRampColor(pct) {
+      return rgbToDerivedColors(interpolateStops(Math.max(0, toNum(pct, 0)), UPPER_STOPS));
+    }
 
-    function formatPct(pct) {
+    function getLowerRampColor(pct, threshold) {
+      var p = Math.max(0, toNum(pct, 0));
+      var thr = Math.max(1, toNum(threshold, 80));
+      var belowStops = [
+        { p: 0, r: 185, g: 28, b: 28 },
+        { p: thr * 0.35, r: 220, g: 38, b: 38 },
+        { p: thr * 0.65, r: 239, g: 68, b: 68 },
+        { p: thr * 0.9, r: 245, g: 158, b: 11 },
+        { p: thr, r: 234, g: 179, b: 8 }
+      ];
+      var aboveStops = [
+        { p: thr, r: 34, g: 197, b: 94 },
+        { p: Math.max(thr + 1, 100), r: 16, g: 185, b: 129 },
+        { p: Math.max(thr + 21, 120), r: 4, g: 120, b: 87 }
+      ];
+      if (p + EPS < thr) {
+        return rgbToDerivedColors(interpolateStops(p, belowStops));
+      }
+      return rgbToDerivedColors(interpolateStops(p, aboveStops));
+    }
+
+    function formatPct(pct, threshold) {
       var p = toNum(pct, 0);
-      if (Math.abs(p - 100) < 0.001) return '100%';
-      if (Math.abs(p - 100) > 0 && Math.abs(p - 100) < 1) return p.toFixed(1) + '%';
+      var thr = toNum(threshold, 100);
+      if (Math.abs(p - thr) < EPS) return Math.round(thr) + '%';
+      if (Math.abs(p - 100) < EPS) return '100%';
+      if (Math.abs(p - thr) < 1 || Math.abs(p - 100) < 1) return p.toFixed(1) + '%';
       return (Math.abs(p - Math.round(p)) >= 0.05) ? (p.toFixed(1) + '%') : (Math.round(p) + '%');
     }
 
-    function evaluateAchievement(metricKey, value, goal) {
+    function evaluateAchievement(metricKey, value, goal, thresholdPct) {
       var meta = METRIC_META[metricKey] || METRIC_META.kcal;
       var v = Math.max(0, toNum(value, 0));
       var g = Math.max(0, toNum(goal, 0));
+      var thr = meta.type === 'lower' ? Math.max(1, toNum(thresholdPct, settings.lowerThresholdPct || 80)) : 100;
       var pct = g > 0 ? (v / g) * 100 : (meta.type === 'lower' ? 100 : 0);
       var passed, colors, statusLabel;
       if (meta.type === 'upper') {
-        passed = (pct <= 100 + 1e-9);
+        passed = (pct <= 100 + EPS);
         colors = getUpperRampColor(pct);
-        statusLabel = (pct > 100 + 1e-9) ? '초과' : (Math.abs(pct - 100) < 0.001 ? '100% 도달' : '이내');
+        statusLabel = (pct > 100 + EPS) ? '초과' : (Math.abs(pct - 100) < EPS ? '100% 도달' : '이내');
       } else {
-        passed = (pct >= 100 - 1e-9);
-        colors = getLowerRampColor(pct);
+        passed = (pct + EPS >= thr);
+        colors = getLowerRampColor(pct, thr);
         statusLabel = passed ? '달성' : '미달';
       }
       return {
         key: metricKey,
         passed: passed,
+        threshold: thr,
         pct: pct,
-        pctText: formatPct(pct),
+        pctText: formatPct(pct, thr),
         barColor: colors.barColor,
         textColor: colors.textColor,
         bgColor: colors.bgColor,
@@ -1298,22 +1333,24 @@
 
     function evaluateDayAll(totals, s) {
       var goals = getEffectiveGoals(s);
+      var thr = goals.lowerThresholdPct;
       var map = {};
       var passedCount = 0;
       var i;
       for (i = 0; i < ALL_METRIC_KEYS.length; i++) {
         var k = ALL_METRIC_KEYS[i];
-        var ev = evaluateAchievement(k, totals[k], goals[k]);
+        var ev = evaluateAchievement(k, totals[k], goals[k], METRIC_META[k].type === 'lower' ? thr : 100);
         map[k] = ev;
         if (ev.passed) passedCount += 1;
       }
       var rate = (passedCount / 5) * 100;
-      var ov = getLowerRampColor(rate);
+      var ov = getLowerRampColor(rate, 100);
       return {
         map: map,
         passedCount: passedCount,
         rate: rate,
         allMet: passedCount === 5,
+        lowerThresholdPct: thr,
         barColor: ov.barColor,
         textColor: ov.textColor,
         bgColor: ov.bgColor,
@@ -1368,7 +1405,7 @@
       var mode = giMode || settings.giMode || 'hybrid';
       var netCarb = Math.max(0, toNum(carb, 0) - toNum(fiber, 0));
       var norm = normalizeGiValue(rawGi);
-      if (mode === 'netcarb') return netCarb <= 10 ? '낮음' : (netCarb <= 25 ? '보통' : '높음');
+      if (mode === 'netcarb') return netCarb <= 10 ? '낮음' : (netCarb <= 22 ? '보통' : '높음');
       if (mode === 'ai') return norm || '보통';
       if (netCarb <= 10) return '낮음';
       return norm || '보통';
@@ -1465,6 +1502,7 @@
             if (typeof ps.apiKey === 'string') settings.apiKey = ps.apiKey;
             if (typeof ps.model === 'string' && ps.model) settings.model = ps.model;
             if (ps.giMode === 'hybrid' || ps.giMode === 'netcarb' || ps.giMode === 'ai') settings.giMode = ps.giMode;
+            settings.lowerThresholdPct = Math.round(clamp(toNum(ps.lowerThresholdPct, 80), 1, 150));
             settings.kcal = Math.max(1, toNum(ps.kcal !== undefined ? ps.kcal : ps.dailyKcal, 2000));
             settings.carb = Math.max(1, toNum(ps.carb !== undefined ? ps.carb : ps.dailyCarb, 200));
             settings.protein = Math.max(1, toNum(ps.protein !== undefined ? ps.protein : ps.dailyProtein, 135));
@@ -1619,12 +1657,15 @@
         var mk = ALL_METRIC_KEYS[i], mm = METRIC_META[mk], ev = evAll.map[mk];
         var valStr = mk === 'kcal' ? tot.kcal.toLocaleString() : String(round1(tot[mk]));
         var goalStr = mk === 'kcal' ? Math.round(goals.kcal).toLocaleString() : String(round1(goals[mk]));
+        var isLower = (mm.type === 'lower');
+        var tickPos = isLower ? clamp(ev.threshold, 0, 100) : 0;
+        var tickGoalG = isLower ? round1((goals[mk] * ev.threshold) / 100) : 0;
         barHtml += '<div class="col" style="gap:2px;">';
         barHtml += '  <div class="row-between" style="font-size:10px;">';
-        barHtml += '    <span class="row" style="gap:4px;"><strong>' + mm.label + '</strong>' + (mk === 'carb' ? ('<span class="net-pill tabular">순탄수 ' + tot.netCarb + 'g</span>') : '') + '</span>';
+        barHtml += '    <span class="row" style="gap:3px;"><strong>' + mm.label + '</strong>' + (mk === 'carb' ? ('<span class="net-pill tabular">순탄수 ' + tot.netCarb + 'g</span>') : '') + (isLower ? ('<span class="bar-tick-label tabular">' + ev.threshold + '%(' + tickGoalG + 'g)</span>') : '') + '</span>';
         barHtml += '    <span class="tabular"><strong>' + valStr + '</strong>/' + goalStr + mm.unit + ' <strong style="color:' + (has ? ev.textColor : '#64748b') + ';">' + (has ? ev.pctText : '0%') + '</strong> <span class="pill" style="padding:0 5px;font-size:9px;background:' + (has ? ev.bgColor : '#f1f5f9') + ';color:' + (has ? ev.textColor : '#64748b') + ';border-color:' + (has ? ev.borderColor : '#e2e8f0') + ';">' + (has ? ev.statusLabel : '-') + '</span></span>';
         barHtml += '  </div>';
-        barHtml += '  <div class="bar-track"><div class="bar-fill" style="width:' + (has ? clamp(ev.pct, 0, 100).toFixed(1) : 0) + '%;background:' + (has ? ev.barColor : '#cbd5e1') + ';"></div></div>';
+        barHtml += '  <div class="bar-track"><div class="bar-fill" style="width:' + (has ? clamp(ev.pct, 0, 100).toFixed(1) : 0) + '%;background:' + (has ? ev.barColor : '#cbd5e1') + ';"></div>' + (isLower ? ('<span class="bar-tick" style="left:' + tickPos + '%;" title="달성 기준 ' + ev.threshold + '%"></span>') : '') + '</div>';
         barHtml += '</div>';
 
         chipsHtml += '<div class="mini-chip" style="background:' + (has ? ev.bgColor : '#f8fafc') + ';border-color:' + (has ? ev.borderColor : '#e2e8f0') + ';color:' + (has ? ev.textColor : '#64748b') + ';"><div class="mini-chip-lbl">' + mm.shortLabel + '</div><div class="mini-chip-pct tabular">' + (has ? ev.pctText : '0%') + '</div></div>';
@@ -1710,8 +1751,9 @@
       for (i = 0; i < ALL_METRIC_KEYS.length; i++) {
         var k = ALL_METRIC_KEYS[i], m = METRIC_META[k];
         var avg = activeDays ? (m.decimals === 0 ? Math.round(sum[k] / div) : round1(sum[k] / div)) : 0;
-        var ae = evaluateAchievement(k, avg, goals[k]);
-        h += '<div class="col" style="gap:2px;"><div class="row-between text-xs"><strong>' + m.label + '</strong><span class="tabular">' + (m.decimals === 0 ? avg.toLocaleString() : avg) + m.unit + ' <strong style="color:' + (activeDays ? ae.textColor : '#64748b') + ';">' + (activeDays ? ae.pctText : '0%') + '</strong></span></div><div class="bar-track"><div class="bar-fill" style="width:' + (activeDays ? clamp(ae.pct, 0, 100).toFixed(0) : 0) + '%;background:' + ae.barColor + ';"></div></div></div>';
+        var isLw = (m.type === 'lower');
+        var ae = evaluateAchievement(k, avg, goals[k], isLw ? goals.lowerThresholdPct : 100);
+        h += '<div class="col" style="gap:2px;"><div class="row-between text-xs"><span class="row" style="gap:3px;"><strong>' + m.label + '</strong>' + (isLw ? ('<span class="bar-tick-label tabular">' + ae.threshold + '%</span>') : '') + '</span><span class="tabular">' + (m.decimals === 0 ? avg.toLocaleString() : avg) + m.unit + ' <strong style="color:' + (activeDays ? ae.textColor : '#64748b') + ';">' + (activeDays ? ae.pctText : '0%') + '</strong></span></div><div class="bar-track"><div class="bar-fill" style="width:' + (activeDays ? clamp(ae.pct, 0, 100).toFixed(0) : 0) + '%;background:' + ae.barColor + ';"></div>' + (isLw ? ('<span class="bar-tick" style="left:' + clamp(ae.threshold, 0, 100) + '%;"></span>') : '') + '</div></div>';
       }
       h += '</div><div class="card col" style="gap:7px;"><strong style="font-size:13px;">7일 일별 기록</strong>';
       for (i = 0; i < rows.length; i++) {
@@ -1806,7 +1848,8 @@
             h += '<div class="kpi-grid-2"><div class="kpi-box col" style="gap:2px;justify-content:center;background:' + sel.ev.bgColor + ';border-color:' + sel.ev.borderColor + ';"><div class="text-xs font-bold" style="color:' + sel.ev.textColor + ';">종합 5/5</div><div class="font-extrabold tabular" style="font-size:16px;color:' + sel.ev.textColor + ';">' + sel.ev.passedCount + ' / 5</div><div class="text-xs font-bold tabular" style="color:' + sel.ev.textColor + ';">' + formatPct(sel.ev.rate) + '</div></div>';
             for (ci = 0; ci < ALL_METRIC_KEYS.length; ci++) {
               var mk2 = ALL_METRIC_KEYS[ci], mm = METRIC_META[mk2], mev = sel.ev.map[mk2];
-              h += '<div class="kpi-box col" style="gap:2px;background:' + mev.bgColor + ';border-color:' + mev.borderColor + ';"><div class="row-between text-xs"><strong style="color:' + mev.textColor + ';">' + mm.label + '</strong><strong style="color:' + mev.textColor + ';">' + mev.statusLabel + '</strong></div><div class="font-extrabold text-xs tabular">' + (mk2 === 'kcal' ? Math.round(sel.t.kcal).toLocaleString() : round1(sel.t[mk2])) + '/' + round1(goals[mk2]) + mm.unit + '</div>' + (mk2 === 'carb' ? ('<span class="net-pill tabular" style="align-self:flex-start;">순탄수 ' + sel.t.netCarb + 'g</span>') : '') + '<div class="bar-track" style="height:4px;"><div class="bar-fill" style="width:' + clamp(mev.pct, 0, 100).toFixed(0) + '%;background:' + mev.barColor + ';"></div></div><div class="text-xs font-extrabold tabular" style="color:' + mev.textColor + ';">' + mev.pctText + '</div></div>';
+              var lwTag = (mm.type === 'lower') ? (' <span class="muted" style="font-size:9px;">(' + mev.threshold + '% 기준)</span>') : '';
+              h += '<div class="kpi-box col" style="gap:2px;background:' + mev.bgColor + ';border-color:' + mev.borderColor + ';"><div class="row-between text-xs"><strong style="color:' + mev.textColor + ';">' + mm.label + lwTag + '</strong><strong style="color:' + mev.textColor + ';">' + mev.statusLabel + '</strong></div><div class="font-extrabold text-xs tabular">' + (mk2 === 'kcal' ? Math.round(sel.t.kcal).toLocaleString() : round1(sel.t[mk2])) + '/' + round1(goals[mk2]) + mm.unit + '</div>' + (mk2 === 'carb' ? ('<span class="net-pill tabular" style="align-self:flex-start;">순탄수 ' + sel.t.netCarb + 'g</span>') : '') + '<div class="bar-track" style="height:4px;"><div class="bar-fill" style="width:' + clamp(mev.pct, 0, 100).toFixed(0) + '%;background:' + mev.barColor + ';"></div>' + (mm.type === 'lower' ? ('<span class="bar-tick" style="left:' + clamp(mev.threshold, 0, 100) + '%;"></span>') : '') + '</div><div class="text-xs font-extrabold tabular" style="color:' + mev.textColor + ';">' + mev.pctText + '</div></div>';
             }
             h += '</div><div class="muted text-xs tabular">혈당 건수: 낮음 ' + sel.t.giLow + ' · 보통 ' + sel.t.giMid + ' · 높음 ' + sel.t.giHigh + '</div><div class="col" style="border-top:1px solid #f1f5f9;padding-top:6px;gap:6px;">';
             var si;
@@ -1935,7 +1978,7 @@
     }
 
     function buildModelFallbacks() {
-      var list = [settings.model, 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+      var list = [settings.model, 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
       var uniq = [], i;
       for (i = 0; i < list.length; i++) { if (list[i] && uniq.indexOf(list[i]) === -1) uniq.push(list[i]); }
       return uniq;
@@ -2095,6 +2138,7 @@
       byId('setProtein').value = settings.protein;
       byId('setFat').value = settings.fat;
       byId('setFiber').value = settings.fiber;
+      byId('setLowerThreshold').value = settings.lowerThresholdPct || 80;
       byId('setDinnerCarb').value = settings.dinnerCarb;
       byId('setDinnerFiber').value = settings.dinnerFiber;
       byId('setSnackCarb').value = settings.snackCarb;
@@ -2248,6 +2292,7 @@
         settings.protein = Math.max(1, toNum(byId('setProtein').value, 135));
         settings.fat = Math.max(1, toNum(byId('setFat').value, 73));
         settings.fiber = Math.max(1, toNum(byId('setFiber').value, 25));
+        settings.lowerThresholdPct = Math.round(clamp(toNum(byId('setLowerThreshold').value, 80), 1, 150));
         settings.dinnerCarb = Math.max(0, toNum(byId('setDinnerCarb').value, 50));
         settings.dinnerFiber = Math.max(0, toNum(byId('setDinnerFiber').value, 7));
         settings.snackCarb = Math.max(0, toNum(byId('setSnackCarb').value, 15));
