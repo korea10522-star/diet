@@ -760,14 +760,47 @@
 
           <!-- 4 Compact Inline Mode Tabs -->
           <div class="seg-bar seg-bar-4" style="margin-bottom:8px;">
-            <button type="button" class="seg-btn active" data-quick-tab="paste">📋 복붙</button>
-            <button type="button" class="seg-btn" data-quick-tab="api">⚡ API</button>
+            <button type="button" class="seg-btn active" data-quick-tab="api">⚡ API</button>
+            <button type="button" class="seg-btn" data-quick-tab="paste">📋 복붙</button>
             <button type="button" class="seg-btn" data-quick-tab="fav">⭐ 즐겨찾기</button>
             <button type="button" class="seg-btn" data-quick-tab="manual">✏️ 직접</button>
           </div>
 
-          <!-- MODE 1: Paste (Instant Auto-Add on Paste) -->
-          <div id="qPanelPaste" class="col" style="gap:6px;">
+          <!-- MODE 1: API (Default Active Tab - Instant Analyze & Add) -->
+          <div id="qPanelApi" class="col" style="gap:6px;">
+            <div class="row-between" style="gap:6px;">
+              <div class="row" style="gap:5px;">
+                <input type="file" id="apiPhotoFile" accept="image/*" class="hidden" />
+                <button type="button" id="apiPhotoBtn" class="btn btn-secondary btn-sm">📷 사진 첨부</button>
+                <span class="muted" style="font-size:10px;">드래그·Ctrl+V 지원</span>
+              </div>
+              <label class="row text-xs" style="gap:4px;cursor:pointer;white-space:nowrap;">
+                <input id="quickAutoApiChk" type="checkbox" checked style="width:14px;height:14px;accent-color:#0f9f78;" />
+                <span class="font-bold">분석 후 즉시 등록</span>
+              </label>
+            </div>
+            <div id="apiPhotoWrap" class="hidden">
+              <div class="photo-preview-wrap">
+                <img id="apiPhotoImg" class="photo-preview-img" src="" alt="첨부 사진" />
+                <button type="button" id="apiPhotoRemoveBtn" class="photo-remove-btn" aria-label="사진 제거">×</button>
+              </div>
+            </div>
+            <textarea id="apiPromptInput" class="field-textarea" style="min-height:54px;" placeholder="예: 현미밥 반공기, 고등어구이 1토막 (Enter 즉시 분석·등록, Shift+Enter 줄바꿈)"></textarea>
+            <div id="apiKeyNotice" class="hidden" style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span class="text-xs" style="color:#92400e;">API 키가 설정되지 않았습니다.</span>
+              <button type="button" id="apiOpenSettingsKeyBtn" class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:3px 8px;">API 키 설정하기</button>
+            </div>
+            <div id="apiErrBox" class="diag-banner hidden" style="margin:0;padding:8px 10px;">
+              <div id="apiErrText"></div>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" id="clearApiBtn" class="btn btn-secondary btn-sm">비우기</button>
+              <button type="button" id="apiAnalyzeBtn" class="btn btn-primary btn-sm" style="flex:1;">⚡ 분석 / 등록</button>
+            </div>
+          </div>
+
+          <!-- MODE 2: Paste (Instant Auto-Add on Paste) -->
+          <div id="qPanelPaste" class="col hidden" style="gap:6px;">
             <div class="row-between" style="gap:6px;">
               <div class="row" style="gap:4px;">
                 <button type="button" id="copyGeminiPromptBtn" class="btn btn-soft btn-sm">프롬프트 복사</button>
@@ -782,30 +815,6 @@
             <div class="row" style="gap:6px;">
               <button type="button" id="clearPasteBtn" class="btn btn-secondary btn-sm">비우기</button>
               <button type="button" id="parsePreviewBtn" class="btn btn-primary btn-sm" style="flex:1;">분석 / 등록</button>
-            </div>
-          </div>
-
-          <!-- MODE 2: API (Instant Analyze & Add) -->
-          <div id="qPanelApi" class="col hidden" style="gap:6px;">
-            <div class="row" style="gap:5px;">
-              <input id="apiPromptInput" class="field-input" type="text" placeholder="예: 현미밥 반공기, 고등어구이 1토막 (Enter 즉시 추가)" style="flex:1;" />
-              <button type="button" id="apiAnalyzeBtn" class="btn btn-primary btn-sm" style="padding:7px 11px;">분석·추가</button>
-            </div>
-            <div id="apiPhotoWrap" class="hidden">
-              <div class="photo-preview-wrap">
-                <img id="apiPhotoImg" class="photo-preview-img" src="" alt="첨부 사진" />
-                <button type="button" id="apiPhotoRemoveBtn" class="photo-remove-btn" aria-label="사진 제거">×</button>
-              </div>
-            </div>
-            <div class="row-between" style="gap:6px;">
-              <div class="row" style="gap:5px;">
-                <input type="file" id="apiPhotoFile" accept="image/*" class="hidden" />
-                <button type="button" id="apiPhotoBtn" class="btn btn-secondary btn-sm">📷 사진 첨부 / 붙여넣기</button>
-              </div>
-              <span class="muted" style="font-size:10px;">이미지 드래그·Ctrl+V 지원</span>
-            </div>
-            <div id="apiErrBox" class="diag-banner hidden" style="margin:0;padding:8px 10px;">
-              <div id="apiErrText"></div>
             </div>
           </div>
 
@@ -1059,6 +1068,15 @@
         </div>
 
         <div class="col" style="gap:5px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;">
+          <div>
+            <label class="form-label" for="setDefaultQuickMode">빠른 식단 기록 기본 모드</label>
+            <select id="setDefaultQuickMode" class="field-select">
+              <option value="api">⚡ API 분석 (기본)</option>
+              <option value="paste">📋 제미나이 복붙</option>
+              <option value="fav">⭐ 즐겨찾기</option>
+              <option value="manual">✏️ 직접 입력</option>
+            </select>
+          </div>
           <label class="row text-xs" style="gap:7px;cursor:pointer;">
             <input id="setQuickOpen" type="checkbox" style="width:16px;height:16px;accent-color:#0f9f78;" />
             <span class="font-bold">빠른 입력창 항상 열기</span>
@@ -1066,6 +1084,10 @@
           <label class="row text-xs" style="gap:7px;cursor:pointer;">
             <input id="setAutoPaste" type="checkbox" style="width:16px;height:16px;accent-color:#0f9f78;" />
             <span class="font-bold">JSON 붙여넣기 즉시 자동 등록</span>
+          </label>
+          <label class="row text-xs" style="gap:7px;cursor:pointer;">
+            <input id="setAutoApi" type="checkbox" style="width:16px;height:16px;accent-color:#0f9f78;" />
+            <span class="font-bold">API 분석 후 즉시 자동 등록</span>
           </label>
         </div>
 
@@ -1178,7 +1200,9 @@
       lowerThresholdPct: 80,
       quickPanelOpen: true,
       quickAutoAddOnPaste: true,
-      defaultQuickMode: 'paste',
+      quickAutoAddOnApi: true,
+      defaultQuickMode: 'api',
+      quickModeApiDefaultV1: true,
       kcal: 2000,
       carb: 200,
       protein: 135,
@@ -1199,7 +1223,7 @@
     var logsLoadError = false;
     var logsRawBackup = '';
     var activeTab = 'daily';
-    var quickTab = 'paste';
+    var quickTab = 'api';
     var quickMeal = 'breakfast';
     var quickPanelOpen = true;
     var selectedDate = '';
@@ -1620,8 +1644,16 @@
             settings.lowerThresholdPct = Math.round(clamp(toNum(ps.lowerThresholdPct, 80), 1, 150));
             if (typeof ps.quickPanelOpen === 'boolean') settings.quickPanelOpen = ps.quickPanelOpen;
             if (typeof ps.quickAutoAddOnPaste === 'boolean') settings.quickAutoAddOnPaste = ps.quickAutoAddOnPaste;
+            if (typeof ps.quickAutoAddOnApi === 'boolean') settings.quickAutoAddOnApi = ps.quickAutoAddOnApi;
             if (ps.defaultQuickMode === 'paste' || ps.defaultQuickMode === 'api' || ps.defaultQuickMode === 'fav' || ps.defaultQuickMode === 'manual') {
               settings.defaultQuickMode = ps.defaultQuickMode;
+            }
+            if (!ps.quickModeApiDefaultV1) {
+              settings.defaultQuickMode = 'api';
+              settings.quickModeApiDefaultV1 = true;
+              safeStorageSet(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+            } else {
+              settings.quickModeApiDefaultV1 = true;
             }
             settings.kcal = Math.max(1, toNum(ps.kcal !== undefined ? ps.kcal : ps.dailyKcal, 2000));
             settings.carb = Math.max(1, toNum(ps.carb !== undefined ? ps.carb : ps.dailyCarb, 200));
@@ -1637,7 +1669,7 @@
       }
 
       quickPanelOpen = Boolean(settings.quickPanelOpen);
-      quickTab = settings.defaultQuickMode || 'paste';
+      quickTab = settings.defaultQuickMode || 'api';
 
       favs = [];
       var fRaw = safeStorageGet(STORAGE_FAVS_KEY);
@@ -1772,6 +1804,8 @@
       byId('qPanelFav').classList.toggle('hidden', quickTab !== 'fav');
       byId('qPanelManual').classList.toggle('hidden', quickTab !== 'manual');
       byId('quickAutoPasteChk').checked = Boolean(settings.quickAutoAddOnPaste);
+      if (byId('quickAutoApiChk')) byId('quickAutoApiChk').checked = Boolean(settings.quickAutoAddOnApi);
+      if (byId('apiKeyNotice')) byId('apiKeyNotice').classList.toggle('hidden', quickTab !== 'api' || Boolean(settings.apiKey));
 
       var showPrev = (quickTab === 'paste' || quickTab === 'api') && previewItems.length > 0;
       byId('previewSection').classList.toggle('hidden', !showPrev);
@@ -2259,7 +2293,7 @@
       }
       callGeminiFallback(buildModelFallbacks(), 0, parts,
         function(raw, usedModel) {
-          isAnalyzing = false; btn.textContent = '분석·추가'; btn.disabled = false;
+          isAnalyzing = false; btn.textContent = '⚡ 분석 / 등록'; btn.disabled = false;
           var parsed = extractFoodItems(raw);
           if (!parsed.length) {
             byId('apiErrBox').classList.remove('hidden');
@@ -2271,10 +2305,20 @@
           byId('apiPhotoImg').src = '';
           byId('apiPhotoWrap').classList.add('hidden');
           byId('apiPhotoFile').value = '';
-          addItemsInstant(selectedDate, quickMeal, parsed, MEAL_LABELS[quickMeal] + '에 ' + parsed.length + '개 분석·추가됨' + (usedModel !== settings.model ? (' (' + usedModel + ')') : ''));
+          if (settings.quickAutoAddOnApi) {
+            previewItems = [];
+            renderPreview();
+            addItemsInstant(selectedDate, quickMeal, parsed, MEAL_LABELS[quickMeal] + '에 ' + parsed.length + '개 분석·추가됨' + (usedModel !== settings.model ? (' (' + usedModel + ')') : ''));
+          } else {
+            var pi;
+            for (pi = 0; pi < parsed.length; pi++) parsed[pi]._checked = true;
+            previewItems = parsed;
+            renderPreview();
+            showToast(parsed.length + '개 분석 완료! 미리보기에서 확인 후 등록하세요.');
+          }
         },
         function(errMsg) {
-          isAnalyzing = false; btn.textContent = '분석·추가'; btn.disabled = false;
+          isAnalyzing = false; btn.textContent = '⚡ 분석 / 등록'; btn.disabled = false;
           byId('apiErrBox').classList.remove('hidden');
           byId('apiErrText').textContent = errMsg;
         }
@@ -2403,8 +2447,10 @@
       byId('setDinnerFiber').value = settings.dinnerFiber;
       byId('setSnackCarb').value = settings.snackCarb;
       byId('setSnackFiber').value = settings.snackFiber;
+      byId('setDefaultQuickMode').value = settings.defaultQuickMode || 'api';
       byId('setQuickOpen').checked = Boolean(settings.quickPanelOpen);
       byId('setAutoPaste').checked = Boolean(settings.quickAutoAddOnPaste);
+      byId('setAutoApi').checked = Boolean(settings.quickAutoAddOnApi);
       byId('setGiMode').value = settings.giMode;
       byId('setModel').value = settings.model;
       byId('setApiKey').value = settings.apiKey || '';
@@ -2450,6 +2496,7 @@
 
       byId('quickCollapseBtn').onclick = function() { quickPanelOpen = !quickPanelOpen; syncQuickPanelUI(); };
       byId('quickAutoPasteChk').onchange = function() { settings.quickAutoAddOnPaste = this.checked; saveSettings(); };
+      if (byId('quickAutoApiChk')) byId('quickAutoApiChk').onchange = function() { settings.quickAutoAddOnApi = this.checked; saveSettings(); };
 
       byId('loadSampleBtn').onclick = loadSampleDay;
 
@@ -2457,18 +2504,7 @@
       byId('copyGeminiPromptBtn').onclick = function() { copyTextFallback(buildGeminiPrompt(''), '프롬프트 복사 완료'); };
       byId('clearPasteBtn').onclick = function() { byId('pasteJsonInput').value = ''; previewItems = []; renderPreview(); };
       byId('parsePreviewBtn').onclick = function() { handlePasteInput(false); };
-      byId('pasteJsonInput').addEventListener('paste', function() {
-        if (!settings.quickAutoAddOnPaste) return;
-        setTimeout(function() { handlePasteInput(true); }, 30);
-      });
-      byId('pasteJsonInput').addEventListener('keydown', function(ev) {
-        if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'Enter' || ev.keyCode === 13)) {
-          ev.preventDefault();
-          handlePasteInput(true);
-        }
-      });
-
-      // API Mode: Enter, Photo File, Clipboard Image Paste, Drag & Drop
+      // API Mode: Enter, Shift+Enter, Photo File, Clipboard Image Paste, Drag & Drop
       byId('apiPhotoBtn').onclick = function() { byId('apiPhotoFile').click(); };
       byId('apiPhotoFile').onchange = function() {
         var f = this.files && this.files[0];
@@ -2478,9 +2514,20 @@
         apiPhotoDataUrl = ''; byId('apiPhotoImg').src = '';
         byId('apiPhotoWrap').classList.add('hidden'); byId('apiPhotoFile').value = '';
       };
+      if (byId('clearApiBtn')) byId('clearApiBtn').onclick = function() {
+        byId('apiPromptInput').value = '';
+        apiPhotoDataUrl = ''; byId('apiPhotoImg').src = '';
+        byId('apiPhotoWrap').classList.add('hidden'); byId('apiPhotoFile').value = '';
+        byId('apiErrBox').classList.add('hidden');
+        previewItems = []; renderPreview();
+      };
+      if (byId('apiOpenSettingsKeyBtn')) byId('apiOpenSettingsKeyBtn').onclick = function() {
+        openSettingsModal();
+        setTimeout(function() { if (byId('setApiKey')) byId('setApiKey').focus(); }, 80);
+      };
       byId('apiAnalyzeBtn').onclick = runApiAnalysis;
       byId('apiPromptInput').addEventListener('keydown', function(ev) {
-        if (ev.key === 'Enter' || ev.keyCode === 13) { ev.preventDefault(); runApiAnalysis(); }
+        if ((ev.key === 'Enter' || ev.keyCode === 13) && !ev.shiftKey) { ev.preventDefault(); runApiAnalysis(); }
       });
       var qPanel = byId('quickAddPanel');
       qPanel.addEventListener('dragover', function(ev) { ev.preventDefault(); qPanel.classList.add('drop-active'); });
@@ -2579,12 +2626,16 @@
         settings.dinnerFiber = Math.max(0, toNum(byId('setDinnerFiber').value, 7));
         settings.snackCarb = Math.max(0, toNum(byId('setSnackCarb').value, 15));
         settings.snackFiber = Math.max(0, toNum(byId('setSnackFiber').value, 3));
+        settings.defaultQuickMode = byId('setDefaultQuickMode').value || 'api';
+        settings.quickModeApiDefaultV1 = true;
         settings.quickPanelOpen = byId('setQuickOpen').checked;
         settings.quickAutoAddOnPaste = byId('setAutoPaste').checked;
+        settings.quickAutoAddOnApi = byId('setAutoApi').checked;
         settings.giMode = byId('setGiMode').value || 'hybrid';
         settings.model = byId('setModel').value || 'gemini-3.8-flash';
         settings.apiKey = byId('setApiKey').value.replace(/^\s+|\s+$/g, '');
         quickPanelOpen = settings.quickPanelOpen;
+        quickTab = settings.defaultQuickMode;
         saveSettings(); closeModal('settingsModal'); renderAll(); showToast('설정이 저장되었습니다.');
       };
 
