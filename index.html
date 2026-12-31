@@ -287,12 +287,18 @@
     @media (min-width: 440px) {
       .daily-summary-card .summary-grid {
         display: grid;
-        grid-template-columns: 122px minmax(0, 1fr);
+        grid-template-columns: 152px minmax(0, 1fr);
         gap: 14px;
         align-items: center;
       }
     }
-    .daily-summary-card .ring-wrap { position: relative; width: 122px; height: 122px; margin: 0 auto; }
+    .daily-summary-card .ring-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .daily-summary-card .ring-wrap { position: relative; width: 148px; height: 148px; margin: 0 auto; }
     .daily-summary-card .ring-center {
       position: absolute;
       inset: 0;
@@ -301,11 +307,50 @@
       align-items: center;
       justify-content: center;
       text-align: center;
+      padding: 0 18px;
     }
-    .daily-summary-card .ring-lbl { font-size: 12.5px; color: #64748b; font-weight: 700; }
-    .daily-summary-card .ring-val { font-size: 24px; font-weight: 800; color: #0f172a; line-height: 1.15; }
-    .daily-summary-card .ring-goal { font-size: 12.5px; color: #64748b; }
-    .daily-summary-card .ring-pct { font-size: 12.5px; font-weight: 800; margin-top: 2px; }
+    .daily-summary-card .ring-val { font-size: 24px; font-weight: 800; color: #0f172a; line-height: 1.1; }
+    .daily-summary-card .ring-goal { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .daily-summary-card .ring-pct {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      line-height: 1.25;
+    }
+    .daily-summary-card .macro-legend {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .daily-summary-card .macro-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2.5px 6px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      font-size: clamp(9.5px, 2.7vw, 11px);
+      font-weight: 700;
+      color: #334155;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      white-space: nowrap;
+      flex-shrink: 1;
+    }
+    .daily-summary-card .macro-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
     .daily-summary-card .bar-row-lbl { font-size: 15.5px; font-weight: 800; color: #0f172a; }
     .daily-summary-card .net-pill { font-size: 12.5px; font-weight: 700; padding: 2px 8px; }
     .daily-summary-card .bar-row-val { font-size: 14.5px; color: #334155; }
@@ -821,17 +866,23 @@
           <span id="dailyAllBadge" class="pill summary-badge tabular">충족 0 / 5 (0%)</span>
         </div>
         <div class="summary-grid">
-          <div class="ring-wrap">
-            <svg width="100%" height="100%" viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="10"></circle>
-              <circle id="kcalRing" cx="60" cy="60" r="50" fill="none" stroke="#059669" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"></circle>
-            </svg>
-            <div class="ring-center">
-              <div class="ring-lbl">총열량</div>
-              <div id="totalKcalText" class="ring-val tabular">0</div>
-              <div id="goalKcalSub" class="ring-goal tabular">/ 2,000</div>
-              <div id="totalKcalPct" class="ring-pct tabular">0%</div>
+          <div class="ring-area">
+            <div class="ring-wrap">
+              <svg width="100%" height="100%" viewBox="0 0 148 148" aria-label="총열량 및 성분 비율 도넛 그래프">
+                <circle id="donutAlertHalo" cx="74" cy="74" r="65" fill="none" stroke="transparent" stroke-width="3"></circle>
+                <circle cx="74" cy="74" r="54" fill="none" stroke="#e5e7eb" stroke-width="14"></circle>
+                <circle id="donutSegCarb" cx="74" cy="74" r="54" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="butt" stroke-dasharray="0 339.29" stroke-dashoffset="0" transform="rotate(-90 74 74)"></circle>
+                <circle id="donutSegProtein" cx="74" cy="74" r="54" fill="none" stroke="#3b82f6" stroke-width="14" stroke-linecap="butt" stroke-dasharray="0 339.29" stroke-dashoffset="0" transform="rotate(-90 74 74)"></circle>
+                <circle id="donutSegFat" cx="74" cy="74" r="54" fill="none" stroke="#f43f5e" stroke-width="14" stroke-linecap="butt" stroke-dasharray="0 339.29" stroke-dashoffset="0" transform="rotate(-90 74 74)"></circle>
+                <circle id="donutSegFiber" cx="74" cy="74" r="54" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="butt" stroke-dasharray="0 339.29" stroke-dashoffset="0" transform="rotate(-90 74 74)"></circle>
+              </svg>
+              <div class="ring-center">
+                <div id="totalKcalText" class="ring-val tabular">0</div>
+                <div id="goalKcalSub" class="ring-goal tabular">/ 2,000 kcal</div>
+                <div id="totalKcalPct" class="ring-pct tabular">0%</div>
+              </div>
             </div>
+            <div id="macroRatioLegend" class="macro-legend"></div>
           </div>
           <div id="dailyBarsContainer" class="col" style="gap:10px;"></div>
         </div>
@@ -1231,6 +1282,7 @@
                 <li><strong>상한 (총열량·탄수·지방, ≤100%):</strong> 낮을수록 초록(<code>#059669</code>), 100% 이상 빨강(<code>#ef4444 → #b91c1c</code>). <code>이내 / 100% 도달 / 초과</code></li>
                 <li><strong>하한 (단백질·식이섬유, 기본 ≥80%):</strong> 낮을수록 빨강(<code>#b91c1c</code>), 높아질수록 초록(<code>#10b981 → #047857</code>). <code>미달 / 달성</code></li>
                 <li><strong>순탄수:</strong> <code>탄수화물 − 식이섬유</code>, 탄수화물 옆에만 보조 표기 (달성률 제외)</li>
+                <li><strong>총열량 도넛 성분 비율:</strong> <code>순탄수(×4, 주황)</code> · <code>단백질(×4, 파랑)</code> · <code>지방(×9, 로즈)</code> · <code>식이섬유(×2, 에메랄드)</code> 에너지 비중으로 분할되며, 목표 열량 100% 초과 시 외곽에 붉은 경고 링이 표시됩니다.</li>
               </ul>
             </div>
             <div>
@@ -1850,11 +1902,33 @@
       return t;
     }
 
-    function findFavIndexByName(name) {
-      var n = String(name || '').replace(/^\s+|\s+$/g, '');
-      var i;
-      for (i = 0; i < favs.length; i++) { if (favs[i].name === n) return i; }
-      return -1;
+    function computeMacroRatioShares(carb, protein, fat, fiber) {
+      var netCarb = Math.max(0, toNum(carb, 0) - toNum(fiber, 0));
+      var parts = [
+        { key: 'carb',    label: '순탄수',   color: '#f59e0b', grams: round1(netCarb),                kcal: netCarb * 4 },
+        { key: 'protein', label: '단백질',   color: '#3b82f6', grams: round1(Math.max(0, toNum(protein, 0))), kcal: Math.max(0, toNum(protein, 0)) * 4 },
+        { key: 'fat',     label: '지방',     color: '#f43f5e', grams: round1(Math.max(0, toNum(fat, 0))),     kcal: Math.max(0, toNum(fat, 0)) * 9 },
+        { key: 'fiber',   label: '식이섬유', color: '#10b981', grams: round1(Math.max(0, toNum(fiber, 0))),   kcal: Math.max(0, toNum(fiber, 0)) * 2 }
+      ];
+      var sum = parts[0].kcal + parts[1].kcal + parts[2].kcal + parts[3].kcal;
+      var i, pctSum = 0, rems = [];
+      if (sum <= 0) {
+        for (i = 0; i < parts.length; i++) parts[i].pct = 0;
+        return { parts: parts, sum: 0 };
+      }
+      for (i = 0; i < parts.length; i++) {
+        var exact = (parts[i].kcal / sum) * 100;
+        var fl = Math.floor(exact);
+        parts[i].pct = fl;
+        pctSum += fl;
+        rems.push({ idx: i, rem: exact - fl });
+      }
+      rems.sort(function(a, b) { return b.rem - a.rem; });
+      var left = 100 - pctSum;
+      for (i = 0; i < left && i < rems.length; i++) {
+        parts[rems[i].idx].pct += 1;
+      }
+      return { parts: parts, sum: sum };
     }
 
     // =========================================================================
@@ -1952,15 +2026,41 @@
       b.style.color = has ? evAll.textColor : '#64748b';
 
       var kEv = evAll.map.kcal;
-      var circ = 314.16;
-      var ratio = goals.kcal > 0 ? clamp(tot.kcal / goals.kcal, 0, 1) : 0;
-      byId('kcalRing').setAttribute('stroke-dashoffset', (circ * (1 - ratio)).toFixed(2));
-      byId('kcalRing').setAttribute('stroke', has ? kEv.barColor : '#cbd5e1');
+      var circ = 2 * Math.PI * 54;
+      var fillRatio = goals.kcal > 0 ? clamp(tot.kcal / goals.kcal, 0, 1) : 0;
+      var filledLen = circ * fillRatio;
+      var macroInfo = computeMacroRatioShares(tot.carb, tot.protein, tot.fat, tot.fiber);
+      var segIds = ['donutSegCarb', 'donutSegProtein', 'donutSegFat', 'donutSegFiber'];
+      var cumLen = 0, si2;
+      for (si2 = 0; si2 < segIds.length; si2++) {
+        var segEl = byId(segIds[si2]);
+        var segPart = macroInfo.parts[si2];
+        var segLen = (has && macroInfo.sum > 0) ? (filledLen * (segPart.kcal / macroInfo.sum)) : 0;
+        if (segEl) {
+          segEl.setAttribute('stroke-dasharray', segLen.toFixed(2) + ' ' + circ.toFixed(2));
+          segEl.setAttribute('stroke-dashoffset', (-cumLen).toFixed(2));
+        }
+        cumLen += segLen;
+      }
+      var haloEl = byId('donutAlertHalo');
+      if (haloEl) {
+        haloEl.setAttribute('stroke', (has && kEv.pct > 100 + EPS) ? kEv.barColor : 'transparent');
+      }
       byId('totalKcalText').textContent = tot.kcal.toLocaleString();
-      byId('goalKcalSub').textContent = '/ ' + Math.round(goals.kcal).toLocaleString();
+      byId('goalKcalSub').textContent = '/ ' + Math.round(goals.kcal).toLocaleString() + ' kcal';
       var kp = byId('totalKcalPct');
-      kp.textContent = has ? (kEv.pctText + ' ' + kEv.statusLabel) : '0%';
-      kp.style.color = has ? kEv.textColor : '#94a3b8';
+      kp.textContent = has ? kEv.pctText : '0%';
+      kp.style.background = has ? kEv.bgColor : '#f1f5f9';
+      kp.style.borderColor = has ? kEv.borderColor : '#e2e8f0';
+      kp.style.color = has ? kEv.textColor : '#64748b';
+
+      var legHtml = '', li;
+      for (li = 0; li < macroInfo.parts.length; li++) {
+        var mp = macroInfo.parts[li];
+        var tipText = mp.label + ' ' + mp.grams + 'g (' + Math.round(mp.kcal) + ' kcal)';
+        legHtml += '<span class="macro-pill tabular" title="' + escapeHtml(tipText) + '"><span class="macro-dot" style="background:' + mp.color + ';"></span>' + mp.label + ' ' + (has ? mp.pct : 0) + '%</span>';
+      }
+      byId('macroRatioLegend').innerHTML = legHtml;
 
       var barHtml = '', chipsHtml = '', i;
       for (i = 0; i < ALL_METRIC_KEYS.length; i++) {
