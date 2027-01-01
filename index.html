@@ -591,7 +591,13 @@
     }
     .food-body { flex: 1; min-width: 0; cursor: pointer; }
     .item-name { font-size: 14px; font-weight: 800; color: #0f172a; line-height: 1.35; }
-    .item-amount { font-size: 12px; color: #64748b; }
+    .item-amount { font-size: 11.5px; color: #64748b; }
+    .food-amount-gi {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
     .food-macros { font-size: 12px; color: #334155; margin-top: 4px; line-height: 1.45; }
     .food-tip {
       display: flex;
@@ -2136,10 +2142,7 @@
             mHtml += '      <div class="food-body" data-edit-log="' + escapeHtml(it.id) + '">';
             mHtml += '        <div class="row-wrap" style="gap:6px;">';
             mHtml += '          <span class="item-name">' + escapeHtml(it.name) + '</span>';
-            mHtml += '          <span class="item-amount">' + escapeHtml(it.amount) + '</span>';
-            mHtml += '        </div>';
-            mHtml += '        <div class="row-wrap" style="gap:5px;margin-top:5px;">';
-            mHtml += '          <span class="pill ' + getGiBadgeClass(it.giLevel) + '">혈당 ' + escapeHtml(it.giLevel) + '</span>';
+            mHtml += '          <span class="food-amount-gi"><span class="item-amount">' + escapeHtml(it.amount) + '</span><span class="pill ' + getGiBadgeClass(it.giLevel) + '">혈당 ' + escapeHtml(it.giLevel) + '</span></span>';
             mHtml += '          ' + renderLabelBadge(it.isNutritionLabel);
             mHtml += '        </div>';
             mHtml += '        <div class="food-macros row-wrap tabular">';
@@ -2289,7 +2292,7 @@
             var si;
             for (si = 0; si < sel.items.length; si++) {
               var sit = sel.items[si];
-              h += '<div class="col" style="gap:3px;border-bottom:1px solid #f8fafc;padding-bottom:6px;"><div class="row-between"><div class="row-wrap" style="gap:5px;"><strong style="font-size:15.5px;">' + escapeHtml(sit.name) + '</strong><span class="pill ' + getGiBadgeClass(sit.giLevel) + '">' + escapeHtml(sit.giLevel) + '</span>' + renderLabelBadge(sit.isNutritionLabel) + '</div><span class="tabular text-sm muted">' + sit.kcal + 'kcal</span></div>' + (sit.tip ? ('<div class="food-tip" style="margin-top:1px;">' + SVG_BULB + '<span>' + escapeHtml(sit.tip) + '</span></div>') : '') + '</div>';
+              h += '<div class="col" style="gap:3px;border-bottom:1px solid #f8fafc;padding-bottom:6px;"><div class="row-between"><div class="row-wrap" style="gap:5px;"><strong class="item-name">' + escapeHtml(sit.name) + '</strong><span class="food-amount-gi"><span class="item-amount">' + escapeHtml(sit.amount) + '</span><span class="pill ' + getGiBadgeClass(sit.giLevel) + '">혈당 ' + escapeHtml(sit.giLevel) + '</span></span>' + renderLabelBadge(sit.isNutritionLabel) + '</div><span class="tabular text-sm muted">' + sit.kcal + 'kcal</span></div>' + (sit.tip ? ('<div class="food-tip" style="margin-top:1px;">' + SVG_BULB + '<span>' + escapeHtml(sit.tip) + '</span></div>') : '') + '</div>';
             }
             h += '</div>';
           }
@@ -2394,7 +2397,7 @@
         var it = previewItems[i], nc = getNetCarb(it);
         h += '<div class="kpi-box col" style="gap:6px;">';
         h += '  <div class="row-between" style="align-items:flex-start;">';
-        h += '    <label class="chk-label" style="flex:1;min-width:0;white-space:normal;"><input type="checkbox" class="chk-box" data-prev-check="' + i + '"' + (it._checked !== false ? ' checked' : '') + ' /><span class="item-name">' + escapeHtml(it.name) + ' <span class="item-amount">' + escapeHtml(it.amount) + '</span></span></label>';
+        h += '    <label class="chk-label" style="flex:1;min-width:0;white-space:normal;"><input type="checkbox" class="chk-box" data-prev-check="' + i + '"' + (it._checked !== false ? ' checked' : '') + ' /><span class="row-wrap" style="gap:5px;"><span class="item-name">' + escapeHtml(it.name) + '</span><span class="food-amount-gi"><span class="item-amount">' + escapeHtml(it.amount) + '</span><span class="pill ' + getGiBadgeClass(it.giLevel) + '">혈당 ' + escapeHtml(it.giLevel) + '</span></span>' + renderLabelBadge(it.isNutritionLabel) + '</span></label>';
         h += '    <button type="button" class="mini-icon-btn" data-prev-del="' + i + '" aria-label="항목 삭제"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>';
         h += '  </div>';
         h += '  <div class="food-macros row-wrap tabular" style="margin-top:0;"><strong>' + it.kcal + ' kcal</strong><span>· 탄 ' + it.carb + 'g</span><span class="net-pill">순탄수 ' + nc + 'g</span><span>· 단 ' + it.protein + 'g · 지 ' + it.fat + 'g · 식이 ' + it.fiber + 'g</span></div>';
@@ -2576,7 +2579,7 @@
         var sn = Math.max(0, round1(sc - sfb));
         var sg = resolveGiLevel(fv.giLevel, sc, sfb, settings.giMode);
         h += '<div class="kpi-box col" style="gap:6px;">';
-        h += '  <div class="row-between"><div class="row-wrap" style="gap:5px;"><strong class="item-name">' + escapeHtml(fv.name) + '</strong><span class="item-amount">' + escapeHtml(fv.amount) + '</span><span class="pill ' + getGiBadgeClass(sg) + '">혈당 ' + sg + '</span>' + renderLabelBadge(fv.isNutritionLabel) + '</div><button type="button" class="btn btn-danger btn-sm" data-fav-del="' + i + '">삭제</button></div>';
+        h += '  <div class="row-between"><div class="row-wrap" style="gap:5px;"><strong class="item-name">' + escapeHtml(fv.name) + '</strong><span class="food-amount-gi"><span class="item-amount">' + escapeHtml(fv.amount) + '</span><span class="pill ' + getGiBadgeClass(sg) + '">혈당 ' + sg + '</span></span>' + renderLabelBadge(fv.isNutritionLabel) + '</div><button type="button" class="btn btn-danger btn-sm" data-fav-del="' + i + '">삭제</button></div>';
         h += '  <div class="row-wrap" style="gap:5px;">';
         var mults = [0.5, 1, 1.5, 2], mi;
         for (mi = 0; mi < mults.length; mi++) {
@@ -2997,7 +3000,7 @@
         var t = ev.target;
         if (!t || !t.hasAttribute) return;
         if (t.hasAttribute('data-prev-check')) { var i1 = parseInt(t.getAttribute('data-prev-check'), 10); if (previewItems[i1]) previewItems[i1]._checked = t.checked; }
-        else if (t.hasAttribute('data-prev-gi')) { var i2 = parseInt(t.getAttribute('data-prev-gi'), 10); if (previewItems[i2]) previewItems[i2].giLevel = t.value; }
+        else if (t.hasAttribute('data-prev-gi')) { var i2 = parseInt(t.getAttribute('data-prev-gi'), 10); if (previewItems[i2]) { previewItems[i2].giLevel = t.value; renderPreview(); } }
         else if (t.hasAttribute('data-prev-label')) { var i3 = parseInt(t.getAttribute('data-prev-label'), 10); if (previewItems[i3]) { previewItems[i3].isNutritionLabel = t.checked; renderPreview(); } }
       });
 
