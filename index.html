@@ -440,6 +440,20 @@
       margin-bottom: 5px;
       -webkit-overflow-scrolling: touch;
     }
+    .fav-target-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      white-space: nowrap;
+      line-height: 1.25;
+    }
     .fav-chip {
       display: inline-flex;
       align-items: center;
@@ -910,7 +924,13 @@
             <button type="button" class="qmeal-btn" data-qmeal="snack">🍎 간식</button>
           </div>
 
-          <div id="quickFavStrip" class="fav-strip hidden"></div>
+          <div id="quickFavStripWrap" class="hidden" style="margin-bottom:6px;">
+            <div class="row-between" style="margin-bottom:4px;">
+              <span class="muted font-bold" style="font-size:11px;">⭐ 1탭 즐겨찾기</span>
+              <span id="quickFavMealBadge" class="fav-target-badge">등록 위치: 🌅 아침</span>
+            </div>
+            <div id="quickFavStrip" class="fav-strip" style="margin-bottom:0;"></div>
+          </div>
 
           <div class="seg-bar seg-bar-4" style="margin-bottom:10px;">
             <button type="button" class="seg-btn active" data-quick-tab="api">⚡ API</button>
@@ -973,7 +993,10 @@
 
           <!-- MODE 3: FAVORITES -->
           <div id="qPanelFav" class="col hidden" style="gap:8px;">
-            <input id="favInlineSearch" class="field-input" type="text" placeholder="즐겨찾기 검색..." />
+            <div class="row-between" style="gap:6px;">
+              <input id="favInlineSearch" class="field-input" type="text" placeholder="즐겨찾기 검색..." style="flex:1;" />
+              <span id="favInlineMealBadge" class="fav-target-badge">등록 위치: 🌅 아침</span>
+            </div>
             <div id="favInlineList" class="col" style="gap:8px;max-height:280px;overflow-y:auto;"></div>
           </div>
 
@@ -1743,9 +1766,27 @@
     }
 
     function normalizeFavItem(obj) {
-      var it = normalizeFoodItem(obj, 'breakfast', settings.giMode);
-      it.baseGrams = (obj && toNum(obj.baseGrams, 0) > 0) ? toNum(obj.baseGrams, 0) : extractBaseGrams(it.amount);
+      var src = (obj && typeof obj === 'object') ? obj : {};
+      var it = normalizeFoodItem(src, 'breakfast', settings.giMode);
+      var fid = src.favId ? String(src.favId) : (src.id ? String(src.id) : makeId('fav'));
+      delete it.meal;
+      delete it.mealType;
+      delete it.date;
+      delete it.logId;
+      it.favId = fid;
+      it.id = fid;
+      it.baseGrams = (toNum(src.baseGrams, 0) > 0) ? toNum(src.baseGrams, 0) : extractBaseGrams(it.amount);
       return it;
+    }
+
+    function findFavIndexById(favId) {
+      var target = String(favId || '');
+      if (!target) return -1;
+      var i;
+      for (i = 0; i < favs.length; i++) {
+        if (String(favs[i].favId || favs[i].id || '') === target) return i;
+      }
+      return -1;
     }
 
     function findFavIndexByName(name) {
@@ -1889,22 +1930,35 @@
     }
 
     function getDayItems(ds) { return (logs[ds] && logs[ds].length) ? logs[ds] : []; }
-    function addItemsInstant(dateStr, mealKey, rawItems, toastLabel) {
+    function addItemsToMeal(dateStr, targetMeal, rawItems, toastLabel) {
       if (logsLoadError) { showToast('데이터 보호 모드가 켜져 추가가 차단되었습니다.'); return false; }
+      var safeMeal = normalizeMealKey(targetMeal);
       var prev = cloneObj(getDayItems(dateStr));
       if (!logs[dateStr]) logs[dateStr] = [];
-      var i, added = 0;
+      var i, added = 0, firstName = '';
       for (i = 0; i < rawItems.length; i++) {
-        var it = normalizeFoodItem(rawItems[i], mealKey, settings.giMode);
-        it.meal = normalizeMealKey(rawItems[i].meal || mealKey);
+        var copy = cloneObj(rawItems[i]);
+        delete copy.meal;
+        delete copy.mealType;
+        delete copy.date;
+        delete copy.logId;
+        delete copy.favId;
+        copy.id = makeId('food');
+        var it = normalizeFoodItem(copy, safeMeal, settings.giMode);
+        it.meal = safeMeal;
         logs[dateStr].push(it);
+        if (!firstName) firstName = it.name;
         added += 1;
       }
       if (!added) return false;
       saveLogs();
       renderAll();
-      showToast(toastLabel || (MEAL_LABELS[mealKey] + '에 ' + added + '개 즉시 추가됨'), dateStr, prev);
+      var msg = toastLabel || ('[' + MEAL_LABELS[safeMeal] + ']에 ' + (added === 1 ? ('"' + firstName + '"') : (added + '개')) + ' 등록됨');
+      showToast(msg, dateStr, prev);
       return true;
+    }
+    function addItemsInstant(dateStr, mealKey, rawItems, toastLabel) {
+      return addItemsToMeal(dateStr, mealKey, rawItems, toastLabel);
     }
 
     function computeTotals(items) {
@@ -1986,21 +2040,31 @@
       var showPrev = (quickTab === 'paste' || quickTab === 'api') && previewItems.length > 0;
       byId('previewSection').classList.toggle('hidden', !showPrev);
 
+      var targetBadgeText = '등록 위치: ' + MEAL_ICONS[quickMeal] + ' ' + MEAL_LABELS[quickMeal];
+      if (byId('quickFavMealBadge')) byId('quickFavMealBadge').textContent = targetBadgeText;
+      if (byId('favInlineMealBadge')) byId('favInlineMealBadge').textContent = targetBadgeText;
+
       renderQuickFavStrip();
       if (quickTab === 'fav') renderFavList('favInlineList', byId('favInlineSearch').value);
     }
 
     function renderQuickFavStrip() {
+      var wrap = byId('quickFavStripWrap');
       var strip = byId('quickFavStrip');
       if (!strip) return;
-      if (!favs.length) { strip.classList.add('hidden'); strip.innerHTML = ''; return; }
-      strip.classList.remove('hidden');
+      if (!favs.length) {
+        if (wrap) wrap.classList.add('hidden');
+        strip.innerHTML = '';
+        return;
+      }
+      if (wrap) wrap.classList.remove('hidden');
       var h = '', i;
       for (i = 0; i < favs.length; i++) {
         var fv = favs[i];
+        var fid = escapeHtml(fv.favId || fv.id);
         h += '<div class="fav-chip">';
-        h += '  <button type="button" class="fav-chip-add" data-qfav-instant="' + i + '" title="' + escapeHtml(MEAL_LABELS[quickMeal]) + '에 즉시 추가">★ ' + escapeHtml(fv.name) + '</button>';
-        h += '  <button type="button" class="fav-chip-gear" data-qfav-scale="' + i + '" title="분량 조절" aria-label="분량 조절">⚙</button>';
+        h += '  <button type="button" class="fav-chip-add" data-qfav-instant="' + fid + '" title="' + escapeHtml(MEAL_LABELS[quickMeal]) + '에 즉시 추가">★ ' + escapeHtml(fv.name) + '</button>';
+        h += '  <button type="button" class="fav-chip-gear" data-qfav-scale="' + fid + '" title="분량 조절" aria-label="분량 조절">⚙</button>';
         h += '</div>';
       }
       strip.innerHTML = h;
@@ -2117,7 +2181,7 @@
       var mHtml = '', mi;
       for (mi = 0; mi < MEAL_KEYS.length; mi++) {
         var mealKey = MEAL_KEYS[mi], mItems = [];
-        for (i = 0; i < items.length; i++) { if (items[i].meal === mealKey) mItems.push(items[i]); }
+        for (i = 0; i < items.length; i++) { if (normalizeMealKey(items[i].meal) === mealKey) mItems.push(items[i]); }
         var mt = computeTotals(mItems);
         var hint = '';
         if (mealKey === 'dinner') hint = '권장 탄수 ≤' + settings.dinnerCarbCap + 'g';
@@ -2567,28 +2631,32 @@
       if (!box) return;
       var q = String(query || '').replace(/^\s+|\s+$/g, '').toLowerCase();
       if (!favs.length) { box.innerHTML = '<div class="muted text-base" style="text-align:center;padding:12px 0;">저장된 즐겨찾기가 없습니다.</div>'; return; }
+      var targetMealKey = (containerId === 'favModalList' && byId('favTargetMeal')) ? normalizeMealKey(byId('favTargetMeal').value) : normalizeMealKey(quickMeal);
+      var targetMealLabel = MEAL_LABELS[targetMealKey] || '아침';
       var h = '', i, shown = 0;
       for (i = 0; i < favs.length; i++) {
         var fv = favs[i];
         if (q && fv.name.toLowerCase().indexOf(q) === -1) continue;
         shown += 1;
-        var st = favPortions[fv.id] || { mode: 'mult', value: 1 };
+        var fid = fv.favId || fv.id;
+        var fidEsc = escapeHtml(fid);
+        var st = favPortions[fid] || { mode: 'mult', value: 1 };
         var rt = (st.mode === 'gram' && fv.baseGrams > 0) ? Math.max(0.05, toNum(st.value, fv.baseGrams) / fv.baseGrams) : Math.max(0.05, toNum(st.value, 1));
         var sk = fv.isNutritionLabel ? Math.round(fv.kcal * rt) : calcStandardKcal(fv.carb * rt, fv.protein * rt, fv.fat * rt, fv.fiber * rt);
         var sc = round1(fv.carb * rt), sp = round1(fv.protein * rt), sf = round1(fv.fat * rt), sfb = round1(fv.fiber * rt);
         var sn = Math.max(0, round1(sc - sfb));
         var sg = resolveGiLevel(fv.giLevel, sc, sfb, settings.giMode);
         h += '<div class="kpi-box col" style="gap:6px;">';
-        h += '  <div class="row-between"><div class="row-wrap" style="gap:5px;"><strong class="item-name">' + escapeHtml(fv.name) + '</strong><span class="food-amount-gi"><span class="item-amount">' + escapeHtml(fv.amount) + '</span><span class="pill ' + getGiBadgeClass(sg) + '">혈당 ' + sg + '</span></span>' + renderLabelBadge(fv.isNutritionLabel) + '</div><button type="button" class="btn btn-danger btn-sm" data-fav-del="' + i + '">삭제</button></div>';
+        h += '  <div class="row-between"><div class="row-wrap" style="gap:5px;"><strong class="item-name">' + escapeHtml(fv.name) + '</strong><span class="food-amount-gi"><span class="item-amount">' + escapeHtml(fv.amount) + '</span><span class="pill ' + getGiBadgeClass(sg) + '">혈당 ' + sg + '</span></span>' + renderLabelBadge(fv.isNutritionLabel) + '</div><button type="button" class="btn btn-danger btn-sm" data-fav-del="' + fidEsc + '">삭제</button></div>';
         h += '  <div class="row-wrap" style="gap:5px;">';
         var mults = [0.5, 1, 1.5, 2], mi;
         for (mi = 0; mi < mults.length; mi++) {
           var mv = mults[mi];
-          h += '<button type="button" class="filter-chip' + (st.mode === 'mult' && Math.abs(toNum(st.value, 1) - mv) < 0.001 ? ' active' : '') + '" data-fav-mult="' + escapeHtml(fv.id) + '" data-mult="' + mv + '">' + mv + '×</button>';
+          h += '<button type="button" class="filter-chip' + (st.mode === 'mult' && Math.abs(toNum(st.value, 1) - mv) < 0.001 ? ' active' : '') + '" data-fav-mult="' + fidEsc + '" data-mult="' + mv + '">' + mv + '×</button>';
         }
-        if (fv.baseGrams > 0) h += '<input type="number" min="1" step="1" class="field-input tabular" style="width:88px;padding:5px 8px;" value="' + (st.mode === 'gram' ? st.value : '') + '" placeholder="g/ml" data-fav-gram="' + escapeHtml(fv.id) + '" />';
+        if (fv.baseGrams > 0) h += '<input type="number" min="1" step="1" class="field-input tabular" style="width:88px;padding:5px 8px;" value="' + (st.mode === 'gram' ? st.value : '') + '" placeholder="g/ml" data-fav-gram="' + fidEsc + '" />';
         h += '  </div>';
-        h += '  <div class="row-between" style="flex-wrap:wrap;gap:6px;"><div class="food-macros row-wrap tabular" style="margin-top:0;"><strong>' + sk + 'kcal</strong><span>· 탄 ' + sc + 'g</span><span class="net-pill">순탄수 ' + sn + 'g</span><span>· 단 ' + sp + ' · 지 ' + sf + ' · 식 ' + sfb + '</span></div><button type="button" class="btn btn-primary btn-sm" data-fav-add="' + i + '">바로 추가</button></div>';
+        h += '  <div class="row-between" style="flex-wrap:wrap;gap:6px;"><div class="food-macros row-wrap tabular" style="margin-top:0;"><strong>' + sk + 'kcal</strong><span>· 탄 ' + sc + 'g</span><span class="net-pill">순탄수 ' + sn + 'g</span><span>· 단 ' + sp + ' · 지 ' + sf + ' · 식 ' + sfb + '</span></div><button type="button" class="btn btn-primary btn-sm" data-fav-add="' + fidEsc + '">' + escapeHtml(targetMealLabel) + '에 추가</button></div>';
         if (fv.tip) h += '  <div class="food-tip" style="margin-top:0;">' + SVG_BULB + '<span>' + escapeHtml(fv.tip) + '</span></div>';
         h += '</div>';
       }
@@ -2627,6 +2695,9 @@
     }
 
     function loadSampleDay() {
+      if (logsLoadError) { showToast('데이터 보호 모드가 켜져 추가가 차단되었습니다.'); return; }
+      var prev = cloneObj(getDayItems(selectedDate));
+      if (!logs[selectedDate]) logs[selectedDate] = [];
       var samples = [
         { meal: 'breakfast', name: '치아씨드', amount: '10g (1큰술)', kcal: 45, carb: 4.2, protein: 1.7, fat: 3.1, fiber: 3.4, giLevel: '낮음', isNutritionLabel: false, tip: '식이섬유가 매우 풍부하여 포만감을 주고 혈당 상승을 억제하는 데 효과적입니다.' },
         { meal: 'breakfast', name: '단백이 구운맛', amount: '1개 (64g)', kcal: 30, carb: 0, protein: 7, fat: 0, fiber: 0, giLevel: '낮음', isNutritionLabel: true, tip: '탄수화물과 당류가 전혀 없는 순수 단백질 위주로 혈당 조절에 유리합니다.' },
@@ -2635,7 +2706,15 @@
         { meal: 'lunch', name: '현미밥 반 공기 + 닭가슴살 샐러드', amount: '1인분', kcal: 340, carb: 32, protein: 28, fat: 9, fiber: 6, giLevel: '보통', isNutritionLabel: false, tip: '채소를 먼저 먹고 단백질, 밥 순서로 드시면 식후 혈당 상승을 완만하게 유지할 수 있습니다.' },
         { meal: 'dinner', name: '베트남 반미 샌드위치 (짜루어·고기, 마요 제외·빵 절반)', amount: '약 160g', kcal: 291, carb: 30, protein: 19, fat: 11, fiber: 2, giLevel: '보통', isNutritionLabel: false, tip: '빵을 절반 덜어 순탄수가 28g으로 줄면서 혈당 부담이 보통 수준까지 내려갔습니다.' }
       ];
-      addItemsInstant(selectedDate, 'breakfast', samples, '샘플 1일치 식단이 추가되었습니다.');
+      var i;
+      for (i = 0; i < samples.length; i++) {
+        var it = normalizeFoodItem(samples[i], samples[i].meal, settings.giMode);
+        it.meal = normalizeMealKey(samples[i].meal);
+        logs[selectedDate].push(it);
+      }
+      saveLogs();
+      renderAll();
+      showToast('샘플 1일치 식단이 추가되었습니다.', selectedDate, prev);
     }
 
     function openSettingsModal() {
@@ -2821,6 +2900,7 @@
       };
 
       byId('favSearchInput').oninput = function() { renderFavList('favModalList', this.value); };
+      byId('favTargetMeal').onchange = function() { renderFavList('favModalList', byId('favSearchInput').value); };
       byId('favInlineSearch').oninput = function() { renderFavList('favInlineList', this.value); };
 
       byId('toggleKeyBtn').onclick = function() {
@@ -2919,14 +2999,17 @@
           if (t.hasAttribute && t.hasAttribute('data-quick-tab')) { quickTab = t.getAttribute('data-quick-tab'); settings.defaultQuickMode = quickTab; saveSettings(); syncQuickPanelUI(); return; }
           if (t.hasAttribute && t.hasAttribute('data-focus-meal')) { focusQuickInput(t.getAttribute('data-focus-meal')); return; }
           if (t.hasAttribute && t.hasAttribute('data-qfav-instant')) {
-            var qfi = parseInt(t.getAttribute('data-qfav-instant'), 10);
-            if (!isNaN(qfi) && favs[qfi]) addItemsInstant(selectedDate, quickMeal, [favs[qfi]], MEAL_LABELS[quickMeal] + '에 "' + favs[qfi].name + '" 즉시 추가됨');
+            var qfi = findFavIndexById(t.getAttribute('data-qfav-instant'));
+            if (qfi !== -1 && favs[qfi]) {
+              var targetMealNow = normalizeMealKey(quickMeal);
+              addItemsToMeal(selectedDate, targetMealNow, [favs[qfi]], '[' + MEAL_LABELS[targetMealNow] + ']에 "' + favs[qfi].name + '" 등록됨');
+            }
             return;
           }
           if (t.hasAttribute && t.hasAttribute('data-qfav-scale')) {
-            var qfs = parseInt(t.getAttribute('data-qfav-scale'), 10);
-            byId('favTargetMeal').value = quickMeal;
-            byId('favSearchInput').value = (!isNaN(qfs) && favs[qfs]) ? favs[qfs].name : '';
+            var qfs = findFavIndexById(t.getAttribute('data-qfav-scale'));
+            byId('favTargetMeal').value = normalizeMealKey(quickMeal);
+            byId('favSearchInput').value = (qfs !== -1 && favs[qfs]) ? favs[qfs].name : '';
             renderFavList('favModalList', byId('favSearchInput').value);
             openModal('favModal');
             return;
@@ -2968,27 +3051,28 @@
             return;
           }
           if (t.hasAttribute && t.hasAttribute('data-fav-del')) {
-            var fdi = parseInt(t.getAttribute('data-fav-del'), 10);
-            if (!isNaN(fdi) && favs[fdi]) { favs.splice(fdi, 1); saveFavs(); renderFavList('favModalList', byId('favSearchInput').value); renderFavList('favInlineList', byId('favInlineSearch').value); renderDaily(); }
+            var fdi = findFavIndexById(t.getAttribute('data-fav-del'));
+            if (fdi !== -1 && favs[fdi]) { favs.splice(fdi, 1); saveFavs(); renderFavList('favModalList', byId('favSearchInput').value); renderFavList('favInlineList', byId('favInlineSearch').value); renderDaily(); }
             return;
           }
           if (t.hasAttribute && t.hasAttribute('data-fav-add')) {
-            var fai = parseInt(t.getAttribute('data-fav-add'), 10);
-            if (!isNaN(fai) && favs[fai]) {
+            var fai = findFavIndexById(t.getAttribute('data-fav-add'));
+            if (fai !== -1 && favs[fai]) {
               var fv = favs[fai];
+              var fid = fv.favId || fv.id;
               var inFavModal = !byId('favModal').classList.contains('hidden');
-              var tm = inFavModal ? byId('favTargetMeal').value : quickMeal;
-              var st = favPortions[fv.id] || { mode: 'mult', value: 1 };
+              var tm = normalizeMealKey(inFavModal ? byId('favTargetMeal').value : quickMeal);
+              var st = favPortions[fid] || { mode: 'mult', value: 1 };
               var rt = (st.mode === 'gram' && fv.baseGrams > 0) ? Math.max(0.05, toNum(st.value, fv.baseGrams) / fv.baseGrams) : Math.max(0.05, toNum(st.value, 1));
               var amt = st.mode === 'gram' ? (round1(st.value) + 'g/ml') : (rt === 1 ? fv.amount : (fv.amount + ' × ' + round1(rt)));
               if (inFavModal) closeModal('favModal');
-              addItemsInstant(selectedDate, tm, [{
-                meal: tm, name: fv.name, amount: amt,
+              addItemsToMeal(selectedDate, tm, [{
+                name: fv.name, amount: amt,
                 kcal: Math.round(fv.kcal * rt), kcalManual: fv.isNutritionLabel,
                 carb: round1(fv.carb * rt), protein: round1(fv.protein * rt),
                 fat: round1(fv.fat * rt), fiber: round1(fv.fiber * rt),
                 giLevel: fv.giLevel, isNutritionLabel: fv.isNutritionLabel, tip: fv.tip
-              }], MEAL_LABELS[tm] + '에 "' + fv.name + '" 추가됨');
+              }], '[' + MEAL_LABELS[tm] + ']에 "' + fv.name + '" 등록됨');
             }
             return;
           }
